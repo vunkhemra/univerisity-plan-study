@@ -1,0 +1,56 @@
+# ---------------------------------------------------------------------------
+# University Hub - .gitignore
+# ---------------------------------------------------------------------------
+
+# Dependencies
+node_modules/
+vendor/
+
+# Build output
+dist/
+frontend/dist/
+frontend/.vite/
+*.tsbuildinfo
+
+# Environment / secrets (never commit real credentials)
+.env
+.env.*
+!.env.example
+backend/.env
+frontend/.env
+frontend/.env.local
+frontend/.env.production
+backend/.env.local
+
+# Local runtime data (project-local PostgreSQL cluster, private uploads, logs)
+.pgdata/
+backend/uploads/*
+!backend/uploads/.gitkeep
+backend/logs/*.log
+*.log
+
+# Test / coverage output
+coverage/
+.nyc_output/
+playwright-report/
+test-results/
+
+# OS / editor / IDE
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+*.bak
+*.orig
+*.tmp
+
+# Local tooling
+.phpunit.result.cache
+*.cache

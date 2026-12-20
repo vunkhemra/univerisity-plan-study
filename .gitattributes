@@ -1,0 +1,27 @@
+# Normalize text files to LF in the repository, checkout native on Windows
+* text=auto
+
+# Source code
+*.php   text eol=lf
+*.js    text eol=lf
+*.jsx   text eol=lf
+*.mjs   text eol=lf
+*.json  text eol=lf
+*.css   text eol=lf
+*.html  text eol=lf
+*.md    text eol=lf
+*.sql   text eol=lf
+*.svg   text eol=lf
+
+# Windows helper scripts must keep CRLF
+*.cmd   text eol=crlf
+*.bat   text eol=crlf
+
+# Binary assets
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.ico  binary
+*.pdf  binary
+*.zip  binary
