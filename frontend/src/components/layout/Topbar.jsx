@@ -3,11 +3,13 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { Menu, LogOut, ChevronDown, Search, Bell } from 'lucide-react';
 import { NAV_ITEMS } from './Sidebar.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
+import { useCurrency } from '../../context/CurrencyContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { initials } from '../../utils/date.js';
 
 export default function Topbar({ onMenuClick }) {
   const { user, logout } = useAuth();
+  const { currency, setCurrency, rate } = useCurrency();
   const toast = useToast();
   const navigate = useNavigate();
   const location = useLocation();
@@ -22,10 +24,10 @@ export default function Topbar({ onMenuClick }) {
     setMenuOpen(false);
     try {
       await logout();
-      toast.info('Signed out.');
+      toast.info('បានចាកចេញពីប្រព័ន្ធ។');
       navigate('/login', { replace: true });
     } catch (error) {
-      toast.error(error.message || 'Could not sign out.');
+      toast.error(error.message || 'មិនអាចចាកចេញបានទេ។');
     }
   };
 
@@ -36,23 +38,51 @@ export default function Topbar({ onMenuClick }) {
           type="button"
           onClick={onMenuClick}
           className="rounded-lg border border-white/10 bg-white/5 p-2 text-slate-300 transition hover:bg-white/10 lg:hidden"
-          aria-label="Open navigation menu"
+          aria-label="បើកម៉ឺនុយរុករក"
         >
           <Menu className="h-4 w-4" />
         </button>
         <div>
-          <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-violet-300/80">University Hub</p>
+          <p className="text-[11px] font-medium tracking-wide text-violet-300/80">University Hub</p>
           <p className="text-sm font-semibold text-white">{pageMeta.label}</p>
         </div>
       </div>
 
       <div className="flex items-center gap-2">
+        <div
+          className="flex items-center rounded-xl border border-white/10 bg-white/5 p-0.5 text-[11px] font-medium"
+          role="group"
+          aria-label="ជ្រើសរើសរូបិយប័ណ្ណ"
+          title={`អត្រាប្តូរប្រាក់៖ 1 USD = ${rate.toLocaleString('en-US')} ៛`}
+        >
+          <button
+            type="button"
+            onClick={() => setCurrency('USD')}
+            className={`rounded-lg px-2 py-1 transition ${
+              currency === 'USD' ? 'bg-violet-500/30 text-white shadow-sm' : 'text-slate-400 hover:text-slate-200'
+            }`}
+            aria-pressed={currency === 'USD'}
+          >
+            $ USD
+          </button>
+          <button
+            type="button"
+            onClick={() => setCurrency('KHR')}
+            className={`rounded-lg px-2 py-1 transition ${
+              currency === 'KHR' ? 'bg-violet-500/30 text-white shadow-sm' : 'text-slate-400 hover:text-slate-200'
+            }`}
+            aria-pressed={currency === 'KHR'}
+          >
+            ៛ KHR
+          </button>
+        </div>
+
         <button
           type="button"
           onClick={() => navigate('/assignments')}
           className="hidden rounded-lg border border-white/10 bg-white/5 p-2 text-slate-400 transition hover:bg-white/10 hover:text-white sm:inline-flex"
-          aria-label="Open assignments"
-          title="Assignments"
+          aria-label="បើកកិច្ចការសិក្សា"
+          title="កិច្ចការសិក្សា"
         >
           <Search className="h-4 w-4" />
         </button>
@@ -60,8 +90,8 @@ export default function Topbar({ onMenuClick }) {
           type="button"
           onClick={() => navigate('/planner')}
           className="hidden rounded-lg border border-white/10 bg-white/5 p-2 text-slate-400 transition hover:bg-white/10 hover:text-white sm:inline-flex"
-          aria-label="Open study planner"
-          title="Study planner"
+          aria-label="បើកផែនការសិក្សា"
+          title="ផែនការសិក្សា"
         >
           <Bell className="h-4 w-4" />
         </button>
@@ -75,7 +105,7 @@ export default function Topbar({ onMenuClick }) {
             aria-expanded={menuOpen}
           >
             <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-violet-500 to-indigo-500 text-[11px] font-semibold text-white">
-              {initials(user?.name || 'Student')}
+              {initials(user?.name || 'និស្សិត')}
             </span>
             <span className="hidden text-left sm:block">
               <span className="block max-w-[140px] truncate text-xs font-medium text-slate-100">{user?.name}</span>
@@ -101,14 +131,14 @@ export default function Topbar({ onMenuClick }) {
                   }}
                   className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-slate-200 hover:bg-white/8"
                 >
-                  Profile &amp; settings
+                  ប្រវត្តិរូប និងការកំណត់
                 </button>
                 <button
                   type="button"
                   onClick={handleLogout}
                   className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-rose-200 hover:bg-rose-500/15"
                 >
-                  <LogOut className="h-4 w-4" /> Sign out
+                  <LogOut className="h-4 w-4" /> ចាកចេញ
                 </button>
               </div>
             </>

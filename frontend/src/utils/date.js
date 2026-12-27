@@ -3,13 +3,13 @@
  * All API timestamps are ISO-8601 UTC strings ("2026-12-21T09:00:00Z").
  */
 
-const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-const DAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const DAY_NAMES = ['ថ្ងៃអាទិត្យ', 'ថ្ងៃចន្ទ', 'ថ្ងៃអង្គារ', 'ថ្ងៃពុធ', 'ថ្ងៃព្រហស្បតិ៍', 'ថ្ងៃសុក្រ', 'ថ្ងៃសៅរ៍'];
+const DAY_SHORT = ['អាទិត្យ', 'ចន្ទ', 'អង្គារ', 'ពុធ', 'ព្រហ', 'សុក្រ', 'សៅរ៍'];
 const MONTH_NAMES = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
+  'មករា', 'កុម្ភៈ', 'មីនា', 'មេសា', 'ឧសភា', 'មិថុនា',
+  'កក្កដា', 'សីហា', 'កញ្ញា', 'តុលា', 'វិច្ឆិកា', 'ធ្នូ',
 ];
-const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTH_SHORT = ['មករា', 'កុម្ភៈ', 'មីនា', 'មេសា', 'ឧសភា', 'មិថុនា', 'កក្កដា', 'សីហា', 'កញ្ញា', 'តុលា', 'វិច្ឆិកា', 'ធ្នូ'];
 
 export function parseDate(value) {
   if (!value) return null;
@@ -79,7 +79,8 @@ export function fromDateTimeInput(value) {
 export function formatDate(value, { month = 'short', year = true } = {}) {
   const d = parseDate(value);
   if (!d) return '—';
-  const parts = [MONTH_SHORT[d.getMonth()], String(d.getDate())];
+  const monthLabelText = month === 'long' ? MONTH_NAMES[d.getMonth()] : MONTH_SHORT[d.getMonth()];
+  const parts = [String(d.getDate()), monthLabelText];
   if (year) parts.push(String(d.getFullYear()));
   return parts.join(' ');
 }
@@ -130,13 +131,13 @@ export function relativeTime(value) {
   const hours = Math.round(abs / 3600000);
   const days = Math.round(abs / 86400000);
   let text;
-  if (minutes < 1) text = 'just now';
-  else if (minutes < 60) text = `${minutes} min`;
-  else if (hours < 24) text = `${hours} h`;
-  else if (days < 14) text = `${days} d`;
-  else text = formatDate(d);
-  if (text === 'just now') return text;
-  return diff >= 0 ? `in ${text}` : `${text} ago`;
+  if (minutes < 1) text = 'ទើបតែឥឡូវនេះ';
+  else if (minutes < 60) text = `${minutes} នាទី`;
+  else if (hours < 24) text = `${hours} ម៉ោង`;
+  else if (days < 14) text = `${days} ថ្ងៃ`;
+  else return formatDate(d);
+  if (text === 'ទើបតែឥឡូវនេះ') return text;
+  return diff >= 0 ? `ក្នុង ${text} ទៀត` : `${text} មុន`;
 }
 
 export function daysUntil(value) {
@@ -152,14 +153,24 @@ export function monthGrid(monthDate) {
   return Array.from({ length: 42 }, (_, i) => addDays(start, i));
 }
 
-export function formatCurrency(amount) {
+export const USD_TO_KHR_RATE = 4000;
+
+export function formatCurrency(amount, currency = 'USD') {
   const n = Number(amount) || 0;
-  return n.toLocaleString('en-US', { style: 'currency', currency: 'THB', maximumFractionDigits: 0 });
+  if (currency === 'KHR') {
+    const riels = Math.round(n * USD_TO_KHR_RATE);
+    return `${riels.toLocaleString('en-US', { maximumFractionDigits: 0 })} ៛`;
+  }
+  return n.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
 }
 
-export function formatCurrencyPrecise(amount) {
+export function formatCurrencyPrecise(amount, currency = 'USD') {
   const n = Number(amount) || 0;
-  return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  if (currency === 'KHR') {
+    const riels = Math.round(n * USD_TO_KHR_RATE);
+    return `${riels.toLocaleString('en-US', { maximumFractionDigits: 0 })} ៛`;
+  }
+  return n.toLocaleString('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
 export function initials(name) {

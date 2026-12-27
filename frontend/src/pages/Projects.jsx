@@ -44,10 +44,10 @@ function ProjectFormModal({ onClose, project, subjects, onSaved }) {
   const submit = async (event) => {
     event.preventDefault();
     const local = {};
-    if (!form.title.trim()) local.title = 'Title is required.';
+    if (!form.title.trim()) local.title = 'តម្រូវឱ្យបញ្ចូលចំណងជើង។';
     for (const key of ['github_link', 'doc_link']) {
       if (form[key] && !/^https?:\/\//i.test(form[key].trim())) {
-        local[key] = 'Link must start with http:// or https://';
+        local[key] = 'តំណត្រូវតែចាប់ផ្តើមដោយ http:// ឬ https://';
       }
     }
     if (Object.keys(local).length) {
@@ -69,12 +69,12 @@ function ProjectFormModal({ onClose, project, subjects, onSaved }) {
       };
       if (project) await projectsApi.update(project.id, payload);
       else await projectsApi.create(payload);
-      toast.success(project ? 'Project updated.' : 'Project created.');
+      toast.success(project ? 'បានកែប្រែគម្រោង។' : 'បានបង្កើតគម្រោង។');
       onSaved();
       onClose();
     } catch (error) {
       if (error.errors && Object.keys(error.errors).length) setErrors(error.errors);
-      toast.error(error.message || 'Could not save the project.');
+      toast.error(error.message || 'មិនអាចរក្សាទុកគម្រោងបានទេ។');
     } finally {
       setBusy(false);
     }
@@ -84,41 +84,41 @@ function ProjectFormModal({ onClose, project, subjects, onSaved }) {
     <Modal
       open
       onClose={onClose}
-      title={project ? `Edit ${project.title}` : 'New project'}
-      subtitle="Course or personal projects with progress, deadlines and links."
+      title={project ? `កែសម្រួល ${project.title}` : 'គម្រោងថ្មី'}
+      subtitle="គម្រោងមុខវិជ្ជា ឬផ្ទាល់ខ្លួនជាមួយវឌ្ឍនភាព កាលបរិច្ឆេទកំណត់ និងតំណ។"
       icon={FolderKanban}
       busy={busy}
       size="lg"
       footer={
         <>
-          <Button variant="ghost" onClick={onClose} disabled={busy}>Cancel</Button>
-          <Button type="submit" form="project-form" loading={busy}>{project ? 'Save changes' : 'Create project'}</Button>
+          <Button variant="ghost" onClick={onClose} disabled={busy}>បោះបង់</Button>
+          <Button type="submit" form="project-form" loading={busy}>{project ? 'រក្សាទុកការផ្លាស់ប្តូរ' : 'បង្កើតគម្រោង'}</Button>
         </>
       }
     >
       <form id="project-form" onSubmit={submit} className="grid gap-4 sm:grid-cols-2" noValidate>
-        <Field label="Title" htmlFor="pr-title" error={errors.title} required className="sm:col-span-2">
-          <Input id="pr-title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} error={errors.title} placeholder="e.g. Algorithm Visualizer" />
+        <Field label="ចំណងជើង" htmlFor="pr-title" error={errors.title} required className="sm:col-span-2">
+          <Input id="pr-title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} error={errors.title} placeholder="ឧ. កម្មវិធីបង្ហាញក្បួនដោះស្រាយ" />
         </Field>
-        <Field label="Subject" htmlFor="pr-subject" error={errors.subject_id}>
+        <Field label="មុខវិជ្ជា" htmlFor="pr-subject" error={errors.subject_id}>
           <Select id="pr-subject" value={form.subject_id} onChange={(e) => setForm({ ...form, subject_id: e.target.value })}>
-            <option value="">Personal project</option>
+            <option value="">គម្រោងផ្ទាល់ខ្លួន</option>
             {subjects.map((s) => (
               <option key={s.id} value={s.id}>{s.code} — {s.name}</option>
             ))}
           </Select>
         </Field>
-        <Field label="Status" htmlFor="pr-status" error={errors.status}>
+        <Field label="ស្ថានភាព" htmlFor="pr-status" error={errors.status}>
           <Select id="pr-status" value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}>
             {Object.entries(PROJECT_STATUSES).map(([value, s]) => (
               <option key={value} value={value}>{s.label}</option>
             ))}
           </Select>
         </Field>
-        <Field label="Deadline" htmlFor="pr-deadline" error={errors.deadline}>
+        <Field label="កាលបរិច្ឆេទកំណត់" htmlFor="pr-deadline" error={errors.deadline}>
           <Input id="pr-deadline" type="datetime-local" value={form.deadline} onChange={(e) => setForm({ ...form, deadline: e.target.value })} />
         </Field>
-        <Field label={`Progress — ${form.progress}%`} htmlFor="pr-progress" error={errors.progress}>
+        <Field label={`វឌ្ឍនភាព — ${form.progress}%`} htmlFor="pr-progress" error={errors.progress}>
           <input
             id="pr-progress"
             type="range"
@@ -130,13 +130,13 @@ function ProjectFormModal({ onClose, project, subjects, onSaved }) {
             className="mt-1 w-full accent-violet-500"
           />
         </Field>
-        <Field label="GitHub link" htmlFor="pr-github" error={errors.github_link}>
+        <Field label="តំណ GitHub" htmlFor="pr-github" error={errors.github_link}>
           <Input id="pr-github" value={form.github_link} onChange={(e) => setForm({ ...form, github_link: e.target.value })} error={errors.github_link} placeholder="https://github.com/…" />
         </Field>
-        <Field label="Documentation link" htmlFor="pr-doc" error={errors.doc_link}>
+        <Field label="តំណឯកសារ" htmlFor="pr-doc" error={errors.doc_link}>
           <Input id="pr-doc" value={form.doc_link} onChange={(e) => setForm({ ...form, doc_link: e.target.value })} error={errors.doc_link} placeholder="https://docs.google.com/…" />
         </Field>
-        <Field label="Description" htmlFor="pr-desc" error={errors.description} className="sm:col-span-2">
+        <Field label="ការពិពណ៌នា" htmlFor="pr-desc" error={errors.description} className="sm:col-span-2">
           <Textarea id="pr-desc" rows={3} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
         </Field>
       </form>
@@ -158,10 +158,10 @@ function ProjectDetailModal({ projectId, onClose, onChanged, onEdit }) {
   const setProgress = async (progress) => {
     try {
       await projectsApi.update(projectId, { progress });
-      toast.success(`Progress set to ${progress}%.`);
+      toast.success(`បានកំណត់វឌ្ឍនភាពទៅ ${progress}%។`);
       refresh();
     } catch (error) {
-      toast.error(error.message || 'Could not update progress.');
+      toast.error(error.message || 'មិនអាចកែប្រែវឌ្ឍនភាពបានទេ។');
     }
   };
 
@@ -169,21 +169,21 @@ function ProjectDetailModal({ projectId, onClose, onChanged, onEdit }) {
     <Modal
       open
       onClose={onClose}
-      title={project ? project.title : 'Project'}
-      subtitle={project?.subject_code ? `${project.subject_code} — ${project.subject_name}` : 'Personal project'}
+      title={project ? project.title : 'គម្រោង'}
+      subtitle={project?.subject_code ? `${project.subject_code} — ${project.subject_name}` : 'គម្រោងផ្ទាល់ខ្លួន'}
       icon={FolderKanban}
       size="lg"
       footer={
         project ? (
           <>
-            <Button variant="ghost" onClick={onClose}>Close</Button>
-            <Button variant="secondary" icon={Pencil} onClick={() => onEdit(project)}>Edit</Button>
+            <Button variant="ghost" onClick={onClose}>បិទ</Button>
+            <Button variant="secondary" icon={Pencil} onClick={() => onEdit(project)}>កែសម្រួល</Button>
           </>
         ) : null
       }
     >
       {detail.loading && !project ? (
-        <LoadingState label="Loading project…" />
+        <LoadingState label="កំពុងផ្ទុកគម្រោង…" />
       ) : detail.error ? (
         <ErrorState error={detail.error} onRetry={detail.reload} />
       ) : project ? (
@@ -198,12 +198,12 @@ function ProjectDetailModal({ projectId, onClose, onChanged, onEdit }) {
           </div>
 
           {project.description ? <p className="whitespace-pre-wrap text-sm leading-relaxed text-slate-300">{project.description}</p> : (
-            <p className="text-sm text-slate-500">No description provided.</p>
+            <p className="text-sm text-slate-500">គ្មានការពិពណ៌នាទេ។</p>
           )}
 
           <div>
             <div className="flex items-center justify-between text-xs">
-              <span className="text-slate-400">Progress</span>
+              <span className="text-slate-400">វឌ្ឍនភាព</span>
               <span className="font-semibold text-white">{project.progress}%</span>
             </div>
             <div className="mt-1.5">
@@ -236,14 +236,14 @@ function ProjectDetailModal({ projectId, onClose, onChanged, onEdit }) {
               ) : null}
               {project.doc_link ? (
                 <a href={project.doc_link} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-slate-200 hover:bg-white/10">
-                  <FileText className="h-3.5 w-3.5" /> Documentation <ExternalLink className="h-3 w-3" />
+                  <FileText className="h-3.5 w-3.5" /> ឯកសារ <ExternalLink className="h-3 w-3" />
                 </a>
               ) : null}
             </div>
           ) : null}
 
           <div className="border-t border-white/8 pt-4">
-            <p className="mb-2 text-xs font-medium text-slate-300">Attachments</p>
+            <p className="mb-2 text-xs font-medium text-slate-300">ឯកសារភ្ជាប់</p>
             <AttachmentsPanel
               entityType="project"
               entityId={project.id}
@@ -279,13 +279,13 @@ export default function Projects() {
   const refresh = () => setVersion((v) => v + 1);
 
   const remove = async (project) => {
-    if (!window.confirm(`Delete project "${project.title}"? Attachments are removed too.`)) return;
+    if (!window.confirm(`លុបគម្រោង "${project.title}" មែនទេ? ឯកសារភ្ជាប់ក៏នឹងត្រូវលុបផងដែរ។`)) return;
     try {
       await projectsApi.remove(project.id);
-      toast.success('Project deleted.');
+      toast.success('បានលុបគម្រោង។');
       refresh();
     } catch (error) {
-      toast.error(error.message || 'Could not delete the project.');
+      toast.error(error.message || 'មិនអាចលុបគម្រោងបានទេ។');
     }
   };
 
@@ -295,17 +295,17 @@ export default function Projects() {
       toast.success(`${project.title} → ${value}%`);
       refresh();
     } catch (error) {
-      toast.error(error.message || 'Could not update progress.');
+      toast.error(error.message || 'មិនអាចកែប្រែវឌ្ឍនភាពបានទេ។');
     }
   };
 
   return (
     <div>
       <PageHeader
-        title="Projects"
-        subtitle="Course and personal projects with progress tracking, deadlines, GitHub links and documentation."
+        title="គម្រោង"
+        subtitle="គម្រោងមុខវិជ្ជា និងផ្ទាល់ខ្លួនជាមួយការតាមដានវឌ្ឍនភាព កាលបរិច្ឆេទកំណត់ តំណ GitHub និងឯកសារ។"
         icon={FolderKanban}
-        actions={<Button icon={Plus} onClick={() => setModal({ project: null })}>New project</Button>}
+        actions={<Button icon={Plus} onClick={() => setModal({ project: null })}>គម្រោងថ្មី</Button>}
       />
 
       <Card className="mb-5 flex flex-col gap-3 p-3 sm:flex-row sm:items-center">
@@ -313,32 +313,32 @@ export default function Projects() {
           <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
           <Input
             className="py-2 pl-8 text-sm"
-            placeholder="Search projects…"
+            placeholder="ស្វែងរកគម្រោង…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
         <div className="flex items-center gap-2">
-          <Select className="w-auto py-2 text-xs" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} aria-label="Status filter">
-            <option value="">All statuses</option>
+          <Select className="w-auto py-2 text-xs" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} aria-label="តម្រងស្ថានភាព">
+            <option value="">គ្រប់ស្ថានភាព</option>
             {Object.entries(PROJECT_STATUSES).map(([value, s]) => (
               <option key={value} value={value}>{s.label}</option>
             ))}
           </Select>
-          <span className="text-xs text-slate-400">{projects.length} project{projects.length === 1 ? '' : 's'}</span>
+          <span className="text-xs text-slate-400">{projects.length} គម្រោង</span>
         </div>
       </Card>
 
       {listState.loading && !listState.data ? (
-        <LoadingState label="Loading projects…" />
+        <LoadingState label="កំពុងផ្ទុកគម្រោង…" />
       ) : listState.error ? (
         <ErrorState error={listState.error} onRetry={listState.reload} />
       ) : projects.length === 0 ? (
         <EmptyState
           icon={FolderKanban}
-          title="No projects yet"
-          description="Create a project to track your build progress and keep links in one place."
-          action={<Button icon={Plus} onClick={() => setModal({ project: null })}>New project</Button>}
+          title="មិនទាន់មានគម្រោងនៅឡើយទេ"
+          description="បង្កើតគម្រោងដើម្បីតាមដានវឌ្ឍនភាព និងរក្សាទុកតំណនៅកន្លែងតែមួយ។"
+          action={<Button icon={Plus} onClick={() => setModal({ project: null })}>គម្រោងថ្មី</Button>}
         />
       ) : (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -348,15 +348,15 @@ export default function Projects() {
                 <button type="button" onClick={() => setDetailId(project.id)} className="min-w-0 flex-1 text-left">
                   <div className="flex flex-wrap items-center gap-2">
                     <StatusBadge map={PROJECT_STATUSES} value={project.status} />
-                    {project.subject_code ? <Badge color="violet">{project.subject_code}</Badge> : <Badge color="slate">Personal</Badge>}
+                    {project.subject_code ? <Badge color="violet">{project.subject_code}</Badge> : <Badge color="slate">ផ្ទាល់ខ្លួន</Badge>}
                   </div>
                   <p className="mt-2 text-base font-semibold text-white">{project.title}</p>
                 </button>
                 <div className="flex shrink-0 items-center gap-0.5">
-                  <button type="button" onClick={() => setModal({ project })} className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white" title="Edit project">
+                  <button type="button" onClick={() => setModal({ project })} className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white" title="កែសម្រួលគម្រោង">
                     <Pencil className="h-3.5 w-3.5" />
                   </button>
-                  <button type="button" onClick={() => remove(project)} className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-500/20 hover:text-rose-200" title="Delete project">
+                  <button type="button" onClick={() => remove(project)} className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-500/20 hover:text-rose-200" title="លុបគម្រោង">
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
                 </div>
@@ -366,7 +366,7 @@ export default function Projects() {
 
               <div className="mt-4">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="inline-flex items-center gap-1 text-slate-400"><TrendingUp className="h-3 w-3" /> Progress</span>
+                  <span className="inline-flex items-center gap-1 text-slate-400"><TrendingUp className="h-3 w-3" /> វឌ្ឍនភាព</span>
                   <span className="font-semibold text-white">{project.progress}%</span>
                 </div>
                 <div className="mt-1.5">
@@ -379,7 +379,7 @@ export default function Projects() {
                       type="button"
                       onClick={() => speedProgress(project, p)}
                       className="rounded border border-white/10 bg-white/5 px-1.5 py-0.5 text-[10px] text-slate-400 transition hover:bg-white/10 hover:text-white"
-                      title={`Set progress to ${p}%`}
+                      title={`កំណត់វឌ្ឍនភាពទៅ ${p}%`}
                     >
                       {p}%
                     </button>
@@ -391,7 +391,7 @@ export default function Projects() {
                 {project.deadline ? (
                   <span className="inline-flex items-center gap-1"><CalendarClock className="h-3 w-3" /> {formatDate(project.deadline)} · {relativeTime(project.deadline)}</span>
                 ) : (
-                  <span className="text-slate-500">No deadline</span>
+                  <span className="text-slate-500">គ្មានកាលបរិច្ឆេទកំណត់</span>
                 )}
               </div>
 
@@ -399,10 +399,10 @@ export default function Projects() {
                 <div className="flex items-center gap-2">
                   {project.github_link ? <GitBranch className="h-3.5 w-3.5 text-slate-400" /> : null}
                   {project.doc_link ? <FileText className="h-3.5 w-3.5 text-slate-400" /> : null}
-                  <span>{project.attachment_count} attachment{project.attachment_count === 1 ? '' : 's'}</span>
+                  <span>ឯកសារភ្ជាប់ {project.attachment_count}</span>
                 </div>
                 <button type="button" onClick={() => setDetailId(project.id)} className="text-violet-300 hover:text-violet-200">
-                  Open project →
+                  បើកគម្រោង →
                 </button>
               </div>
             </Card>

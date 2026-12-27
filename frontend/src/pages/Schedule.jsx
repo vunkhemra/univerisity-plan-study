@@ -30,14 +30,15 @@ import {
   toDateInput,
   formatTime,
   dayName,
+  dayFullName,
   DAY_SHORT,
 } from '../utils/date.js';
 import { DAY_OPTIONS } from '../utils/constants.js';
 
 const VIEWS = [
-  { id: 'day', label: 'Daily' },
-  { id: 'week', label: 'Weekly' },
-  { id: 'month', label: 'Monthly' },
+  { id: 'day', label: 'ប្រចាំថ្ងៃ' },
+  { id: 'week', label: 'ប្រចាំសប្តាហ៍' },
+  { id: 'month', label: 'ប្រចាំខែ' },
 ];
 
 const EMPTY_FORM = {
@@ -68,13 +69,20 @@ function ClassCard({ slot, onEdit, onDelete }) {
       style={{ borderLeft: `3px solid ${color}` }}
     >
       <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <p className="truncate text-sm font-medium text-slate-100">
-            <span className="mr-1.5" style={{ color }}>{slot.subject_code}</span>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+            <span className="text-sm font-semibold" style={{ color }}>{slot.subject_code}</span>
+            {slot.credits ? (
+              <span className="rounded-md border border-white/10 bg-white/5 px-1.5 py-0.5 text-[10px] text-slate-300">
+                {slot.credits} ក្រេឌីត
+              </span>
+            ) : null}
+          </div>
+          <p className="mt-0.5 break-words text-sm font-medium leading-snug text-slate-100">
             {slot.subject_name}
           </p>
           <p className="mt-1 flex items-center gap-1.5 text-xs text-slate-400">
-            <Clock className="h-3 w-3" /> {to12h(slot.start_time)} – {to12h(slot.end_time)}
+            <Clock className="h-3 w-3 shrink-0" /> {to12h(slot.start_time)} – {to12h(slot.end_time)}
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-1">
@@ -82,7 +90,7 @@ function ClassCard({ slot, onEdit, onDelete }) {
             type="button"
             onClick={() => onEdit(slot)}
             className="rounded-lg p-1.5 text-slate-400 transition hover:bg-white/10 hover:text-white"
-            title="Edit class"
+            title="កែសម្រួលម៉ោងរៀន"
           >
             <Pencil className="h-3.5 w-3.5" />
           </button>
@@ -90,7 +98,7 @@ function ClassCard({ slot, onEdit, onDelete }) {
             type="button"
             onClick={() => onDelete(slot)}
             className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-500/20 hover:text-rose-200"
-            title="Delete class"
+            title="លុបម៉ោងរៀន"
           >
             <Trash2 className="h-3.5 w-3.5" />
           </button>
@@ -128,7 +136,7 @@ export default function Schedule() {
     return years.flatMap((year) =>
       (year.semesters || []).map((sem) => ({
         id: sem.id,
-        label: `Year ${year.year_number} · ${sem.title}`,
+        label: `ឆ្នាំទី ${year.year_number} · ${sem.title}`,
         status: sem.status,
         yearId: year.id,
       })),
@@ -206,11 +214,11 @@ export default function Schedule() {
   const submit = async (event) => {
     event.preventDefault();
     const localErrors = {};
-    if (!form.subject_id) localErrors.subject_id = 'Please choose a subject.';
-    if (!form.start_time) localErrors.start_time = 'Start time is required.';
-    if (!form.end_time) localErrors.end_time = 'End time is required.';
+    if (!form.subject_id) localErrors.subject_id = 'សូមជ្រើសរើសមុខវិជ្ជា។';
+    if (!form.start_time) localErrors.start_time = 'តម្រូវឱ្យបញ្ចូលម៉ោងចាប់ផ្តើម។';
+    if (!form.end_time) localErrors.end_time = 'តម្រូវឱ្យបញ្ចូលម៉ោងបញ្ចប់។';
     if (localErrors.start_time === undefined && localErrors.end_time === undefined && form.end_time <= form.start_time) {
-      localErrors.end_time = 'End time must be after the start time.';
+      localErrors.end_time = 'ម៉ោងបញ្ចប់ត្រូវតែនៅក្រោយម៉ោងចាប់ផ្តើម។';
     }
     if (Object.keys(localErrors).length) {
       setErrors(localErrors);
@@ -231,29 +239,29 @@ export default function Schedule() {
       };
       if (editing) {
         await schedulesApi.update(editing.id, payload);
-        toast.success('Class updated.');
+        toast.success('បានកែប្រែម៉ោងរៀន។');
       } else {
         await schedulesApi.create(payload);
-        toast.success('Class added to your timetable.');
+        toast.success('បានបន្ថែមម៉ោងរៀនទៅក្នុងកាលវិភាគរបស់អ្នក។');
       }
       setModalOpen(false);
       setVersion((v) => v + 1);
     } catch (error) {
       if (error.errors && Object.keys(error.errors).length) setErrors(error.errors);
-      toast.error(error.message || 'Could not save the class.');
+      toast.error(error.message || 'មិនអាចរក្សាទុកម៉ោងរៀនបានទេ។');
     } finally {
       setBusy(false);
     }
   };
 
   const remove = async (slot) => {
-    if (!window.confirm(`Delete ${slot.subject_code} on ${DAY_SHORT[slot.day_of_week]}?`)) return;
+    if (!window.confirm(`លុប ${slot.subject_code} នៅថ្ងៃ${DAY_SHORT[slot.day_of_week]} មែនទេ?`)) return;
     try {
       await schedulesApi.remove(slot.id);
-      toast.success('Class deleted.');
+      toast.success('បានលុបម៉ោងរៀន។');
       setVersion((v) => v + 1);
     } catch (error) {
-      toast.error(error.message || 'Could not delete the class.');
+      toast.error(error.message || 'មិនអាចលុបម៉ោងរៀនបានទេ។');
     }
   };
 
@@ -268,7 +276,7 @@ export default function Schedule() {
 
   const rangeLabel = useMemo(() => {
     if (view === 'day') {
-      return `${dayName(anchorDate.getDay())}, ${anchorDate.getDate()} ${monthLabel(anchorDate)}`;
+      return `${dayFullName(anchorDate.getDay())}, ${anchorDate.getDate()} ${monthLabel(anchorDate)}`;
     }
     if (view === 'week') {
       const end = addDays(weekStart, 6);
@@ -277,7 +285,7 @@ export default function Schedule() {
     return monthLabel(anchorDate);
   }, [anchorDate, view, weekStart]);
 
-  if (yearsState.loading && !yearsState.data) return <LoadingState label="Loading schedule…" />;
+  if (yearsState.loading && !yearsState.data) return <LoadingState label="កំពុងផ្ទុកកាលវិភាគ…" />;
   if (yearsState.error && !yearsState.data) return <ErrorState error={yearsState.error} onRetry={yearsState.reload} />;
 
   const anchorDow = anchorDate.getDay();
@@ -285,12 +293,12 @@ export default function Schedule() {
   return (
     <div>
       <PageHeader
-        title="University Schedule"
-        subtitle="Recurring weekly classes for each semester — view by day, week or month."
+        title="កាលវិភាគសាកលវិទ្យាល័យ"
+        subtitle="ម៉ោងរៀនប្រចាំសប្តាហ៍សម្រាប់ឆមាសនីមួយៗ — មើលតាមថ្ងៃ សប្តាហ៍ ឬខែ។"
         icon={CalendarDays}
         actions={
           <Button icon={Plus} onClick={() => openCreate({ day_of_week: view === 'day' ? anchorDow : 1 })}>
-            Add class
+            បន្ថែមម៉ោងរៀន
           </Button>
         }
       />
@@ -298,7 +306,7 @@ export default function Schedule() {
       {/* Controls */}
       <Card className="mb-5 flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-2">
-          <label className="text-xs text-slate-400" htmlFor="schedule-semester">Semester</label>
+          <label className="text-xs text-slate-400" htmlFor="schedule-semester">ឆមាស</label>
           <Select
             id="schedule-semester"
             className="w-auto min-w-[220px] py-1.5 text-xs"
@@ -307,12 +315,12 @@ export default function Schedule() {
           >
             {semesters.map((sem) => (
               <option key={sem.id} value={sem.id}>
-                {sem.label} {sem.status === 'active' ? '(active)' : ''}
+                {sem.label} {sem.status === 'active' ? '(កំពុងសិក្សា)' : ''}
               </option>
             ))}
           </Select>
           {activeSemester && effectiveSemesterId === String(activeSemester.id) ? (
-            <Badge color="blue" dot>Current semester</Badge>
+            <Badge color="blue" dot>ឆមាសបច្ចុប្បន្ន</Badge>
           ) : null}
         </div>
 
@@ -332,7 +340,7 @@ export default function Schedule() {
             ))}
           </div>
           <div className="flex items-center gap-1">
-            <button type="button" onClick={() => shift(-1)} className="rounded-lg border border-white/10 bg-white/5 p-1.5 text-slate-300 hover:bg-white/10" aria-label="Previous">
+            <button type="button" onClick={() => shift(-1)} className="rounded-lg border border-white/10 bg-white/5 p-1.5 text-slate-300 hover:bg-white/10" aria-label="មុន">
               <ChevronLeft className="h-4 w-4" />
             </button>
             <button
@@ -340,9 +348,9 @@ export default function Schedule() {
               onClick={() => setAnchorDate(new Date())}
               className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-xs text-slate-300 hover:bg-white/10"
             >
-              Today
+              ថ្ងៃនេះ
             </button>
-            <button type="button" onClick={() => shift(1)} className="rounded-lg border border-white/10 bg-white/5 p-1.5 text-slate-300 hover:bg-white/10" aria-label="Next">
+            <button type="button" onClick={() => shift(1)} className="rounded-lg border border-white/10 bg-white/5 p-1.5 text-slate-300 hover:bg-white/10" aria-label="បន្ទាប់">
               <ChevronRight className="h-4 w-4" />
             </button>
           </div>
@@ -351,19 +359,19 @@ export default function Schedule() {
 
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-base font-semibold text-white">{rangeLabel}</h2>
-        <p className="text-xs text-slate-400">{schedules.length} class slots this semester</p>
+        <p className="text-xs text-slate-400">{schedules.length} ម៉ោងរៀនក្នុងឆមាសនេះ</p>
       </div>
 
       {scheduleState.loading && !scheduleState.data ? (
-        <LoadingState label="Loading classes…" />
+        <LoadingState label="កំពុងផ្ទុកម៉ោងរៀន…" />
       ) : scheduleState.error ? (
         <ErrorState error={scheduleState.error} onRetry={scheduleState.reload} />
       ) : schedules.length === 0 ? (
         <EmptyState
           icon={CalendarRange}
-          title="No classes in this semester yet"
-          description="Add your weekly class slots so they show up on the dashboard and in the daily/weekly/monthly views."
-          action={<Button icon={Plus} onClick={() => openCreate()}>Add class</Button>}
+          title="មិនទាន់មានម៉ោងរៀនក្នុងឆមាសនេះទេ"
+          description="បន្ថែមម៉ោងរៀនប្រចាំសប្តាហ៍របស់អ្នក ដើម្បីឱ្យបង្ហាញនៅលើផ្ទាំងគ្រប់គ្រង និងទិដ្ឋភាពប្រចាំថ្ងៃ/សប្តាហ៍/ខែ។"
+          action={<Button icon={Plus} onClick={() => openCreate()}>បន្ថែមម៉ោងរៀន</Button>}
         />
       ) : view === 'day' ? (
         <DayView
@@ -400,23 +408,23 @@ export default function Schedule() {
       <Modal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
-        title={editing ? 'Edit class slot' : 'Add class slot'}
-        subtitle="Recurring weekly class — applies every week in the selected semester."
+        title={editing ? 'កែសម្រួលម៉ោងរៀន' : 'បន្ថែមម៉ោងរៀន'}
+        subtitle="ម៉ោងរៀនប្រចាំសប្តាហ៍ — អនុវត្តរៀងរាល់សប្តាហ៍ក្នុងឆមាសដែលបានជ្រើសរើស។"
         icon={CalendarDays}
         busy={busy}
         footer={
           <>
             <Button variant="ghost" onClick={() => setModalOpen(false)} disabled={busy}>
-              Cancel
+              បោះបង់
             </Button>
             <Button type="submit" form="schedule-form" loading={busy}>
-              {editing ? 'Save changes' : 'Add class'}
+              {editing ? 'រក្សាទុកការផ្លាស់ប្តូរ' : 'បន្ថែមម៉ោងរៀន'}
             </Button>
           </>
         }
       >
         <form id="schedule-form" onSubmit={submit} className="grid gap-4 sm:grid-cols-2" noValidate>
-          <Field label="Semester" htmlFor="sched-semester" error={errors.semester_id} required>
+          <Field label="ឆមាស" htmlFor="sched-semester" error={errors.semester_id} required>
             <Select
               id="sched-semester"
               value={form.semester_id}
@@ -437,14 +445,14 @@ export default function Schedule() {
             </Select>
           </Field>
 
-          <Field label="Subject" htmlFor="sched-subject" error={errors.subject_id} required>
+          <Field label="មុខវិជ្ជា" htmlFor="sched-subject" error={errors.subject_id} required>
             <Select
               id="sched-subject"
               value={form.subject_id}
               onChange={(event) => setForm((f) => ({ ...f, subject_id: event.target.value }))}
               error={errors.subject_id}
             >
-              <option value="">Select subject…</option>
+              <option value="">ជ្រើសរើសមុខវិជ្ជា…</option>
               {formSubjects.map((subject) => (
                 <option key={subject.id} value={subject.id}>
                   {subject.code} — {subject.name}
@@ -453,12 +461,12 @@ export default function Schedule() {
             </Select>
             {form.semester_id !== effectiveSemesterId ? (
               <p className="mt-1 text-[11px] text-amber-300">
-                Showing subjects of the current page semester. Switch the page semester filter to pick from another.
+                កំពុងបង្ហាញមុខវិជ្ជានៃឆមាសបច្ចុប្បន្ន។ សូមប្តូរតម្រងឆមាសលើទំព័រដើម្បីជ្រើសរើសពីឆមាសផ្សេងទៀត។
               </p>
             ) : null}
           </Field>
 
-          <Field label="Day of week" htmlFor="sched-day" error={errors.day_of_week} required>
+          <Field label="ថ្ងៃក្នុងសប្តាហ៍" htmlFor="sched-day" error={errors.day_of_week} required>
             <Select
               id="sched-day"
               value={form.day_of_week}
@@ -473,7 +481,7 @@ export default function Schedule() {
           </Field>
 
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Start time" htmlFor="sched-start" error={errors.start_time} required>
+            <Field label="ម៉ោងចាប់ផ្តើម" htmlFor="sched-start" error={errors.start_time} required>
               <Input
                 id="sched-start"
                 type="time"
@@ -482,7 +490,7 @@ export default function Schedule() {
                 error={errors.start_time}
               />
             </Field>
-            <Field label="End time" htmlFor="sched-end" error={errors.end_time} required>
+            <Field label="ម៉ោងបញ្ចប់" htmlFor="sched-end" error={errors.end_time} required>
               <Input
                 id="sched-end"
                 type="time"
@@ -493,31 +501,31 @@ export default function Schedule() {
             </Field>
           </div>
 
-          <Field label="Teacher name" htmlFor="sched-teacher" error={errors.teacher_name} hint="Leave empty to use the subject's teacher">
+          <Field label="ឈ្មោះគ្រូបង្រៀន" htmlFor="sched-teacher" error={errors.teacher_name} hint="ទុកឱ្យទទេដើម្បីប្រើគ្រូបង្រៀនរបស់មុខវិជ្ជា">
             <Input
               id="sched-teacher"
               value={form.teacher_name}
               onChange={(event) => setForm((f) => ({ ...f, teacher_name: event.target.value }))}
-              placeholder="e.g. Dr. Ananya Chaiyo"
+              placeholder="ឧ. Dr. Ananya Chaiyo"
             />
           </Field>
 
-          <Field label="Classroom" htmlFor="sched-room" error={errors.classroom}>
+          <Field label="បន្ទប់រៀន" htmlFor="sched-room" error={errors.classroom}>
             <Input
               id="sched-room"
               value={form.classroom}
               onChange={(event) => setForm((f) => ({ ...f, classroom: event.target.value }))}
-              placeholder="e.g. B-401"
+              placeholder="ឧ. B-401"
             />
           </Field>
 
-          <Field label="Notes" htmlFor="sched-notes" error={errors.notes} className="sm:col-span-2">
+          <Field label="កំណត់ចំណាំ" htmlFor="sched-notes" error={errors.notes} className="sm:col-span-2">
             <Textarea
               id="sched-notes"
               rows={2}
               value={form.notes}
               onChange={(event) => setForm((f) => ({ ...f, notes: event.target.value }))}
-              placeholder="Optional notes about this class"
+              placeholder="កំណត់ចំណាំបន្ថែមអំពីម៉ោងរៀននេះ"
             />
           </Field>
         </form>
@@ -532,9 +540,9 @@ function DayView({ anchorDate, slots, onEdit, onDelete, onAdd }) {
       {slots.length === 0 ? (
         <EmptyState
           icon={CalendarDays}
-          title="No classes on this day"
-          description={`Nothing scheduled for ${DAY_SHORT[anchorDate.getDay()]}.`}
-          action={<Button icon={Plus} size="sm" onClick={onAdd}>Add class</Button>}
+          title="គ្មានម៉ោងរៀននៅថ្ងៃនេះទេ"
+          description={`គ្មានកាលវិភាគសម្រាប់ថ្ងៃ${DAY_SHORT[anchorDate.getDay()]}។`}
+          action={<Button icon={Plus} size="sm" onClick={onAdd}>បន្ថែមម៉ោងរៀន</Button>}
         />
       ) : (
         slots.map((slot) => <ClassCard key={slot.id} slot={slot} onEdit={onEdit} onDelete={onDelete} />)
@@ -546,7 +554,7 @@ function DayView({ anchorDate, slots, onEdit, onDelete, onAdd }) {
 function WeekView({ weekDays, byDay, onEdit, onDelete, onDayClick }) {
   const today = new Date();
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-7">
+    <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-7">
       {weekDays.map((date) => {
         const dow = date.getDay();
         const isToday = sameDay(date, today);
@@ -554,44 +562,85 @@ function WeekView({ weekDays, byDay, onEdit, onDelete, onDayClick }) {
         return (
           <div
             key={toDateInput(date)}
-            className={`glass-card flex min-h-[140px] flex-col p-2.5 ${isToday ? 'border-violet-400/40' : ''}`}
+            className={`glass-card flex min-h-[140px] min-w-0 flex-col p-2.5 ${isToday ? 'border-violet-400/40' : ''}`}
           >
             <button
               type="button"
               onClick={() => onDayClick(date)}
               className="mb-2 flex items-baseline justify-between gap-2 text-left"
             >
-              <span className={`text-xs font-semibold uppercase tracking-wide ${isToday ? 'text-violet-300' : 'text-slate-400'}`}>
+              <span className={`text-xs font-semibold ${isToday ? 'text-violet-300' : 'text-slate-400'}`}>
                 {DAY_SHORT[dow]}
               </span>
               <span className={`text-xs ${isToday ? 'text-violet-200' : 'text-slate-500'}`}>{date.getDate()}</span>
             </button>
             <div className="space-y-2">
               {slots.length === 0 ? (
-                <p className="text-[11px] text-slate-600">Free day</p>
+                <p className="text-[11px] text-slate-600">ថ្ងៃទំនេរ</p>
               ) : (
-                slots.map((slot) => (
-                  <div
-                    key={slot.id}
-                    className="group rounded-lg border border-white/8 bg-night-900/60 p-2 text-[11px]"
-                    style={{ borderLeft: `2px solid ${slot.subject_color || '#8b5cf6'}` }}
-                  >
-                    <p className="font-medium text-slate-100" style={{ color: slot.subject_color || '#a78bfa' }}>
-                      {slot.subject_code}
-                    </p>
-                    <p className="truncate text-slate-300">{slot.subject_name}</p>
-                    <p className="mt-0.5 text-slate-500">{to12h(slot.start_time)}–{to12h(slot.end_time)}</p>
-                    {slot.classroom ? <p className="text-slate-500">{slot.classroom}</p> : null}
-                    <div className="mt-1.5 hidden gap-1 group-hover:flex">
-                      <button type="button" onClick={() => onEdit(slot)} className="rounded bg-white/10 px-1.5 py-0.5 text-slate-200 hover:bg-white/20">
-                        Edit
-                      </button>
-                      <button type="button" onClick={() => onDelete(slot)} className="rounded bg-rose-500/20 px-1.5 py-0.5 text-rose-200 hover:bg-rose-500/30">
-                        Delete
-                      </button>
+                slots.map((slot) => {
+                  const color = slot.subject_color || '#8b5cf6';
+                  return (
+                    <div
+                      key={slot.id}
+                      className="min-w-0 rounded-lg border border-white/8 bg-night-900/60 p-2.5 text-[11px] transition hover:border-violet-400/30"
+                      style={{ borderLeft: `3px solid ${color}` }}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-1">
+                        <p className="font-semibold" style={{ color }}>
+                          {slot.subject_code}
+                        </p>
+                        {slot.credits ? (
+                          <span className="rounded bg-white/5 px-1.5 py-0.5 text-[10px] text-slate-400">
+                            {slot.credits} ក្រេឌីត
+                          </span>
+                        ) : null}
+                      </div>
+                      <p className="mt-0.5 break-words font-medium leading-snug text-slate-100">
+                        {slot.subject_name}
+                      </p>
+                      <div className="mt-1.5 space-y-1 text-[11px] text-slate-400">
+                        <p className="flex items-start gap-1.5">
+                          <Clock className="mt-0.5 h-3 w-3 shrink-0 text-slate-500" />
+                          <span>{to12h(slot.start_time)}–{to12h(slot.end_time)}</span>
+                        </p>
+                        {slot.classroom ? (
+                          <p className="flex items-start gap-1.5">
+                            <MapPin className="mt-0.5 h-3 w-3 shrink-0 text-slate-500" />
+                            <span className="break-words">{slot.classroom}</span>
+                          </p>
+                        ) : null}
+                        {slot.teacher_display ? (
+                          <p className="flex items-start gap-1.5">
+                            <User className="mt-0.5 h-3 w-3 shrink-0 text-slate-500" />
+                            <span className="break-words">{slot.teacher_display}</span>
+                          </p>
+                        ) : null}
+                      </div>
+                      {slot.notes ? (
+                        <p className="mt-1.5 break-words border-t border-white/6 pt-1.5 text-[11px] leading-snug text-slate-500">
+                          {slot.notes}
+                        </p>
+                      ) : null}
+                      <div className="mt-2 flex gap-1.5 border-t border-white/6 pt-1.5">
+                        <button
+                          type="button"
+                          onClick={() => onEdit(slot)}
+                          className="inline-flex items-center gap-1 rounded bg-white/8 px-2 py-0.5 text-[10px] text-slate-200 transition hover:bg-white/15"
+                        >
+                          <Pencil className="h-2.5 w-2.5" /> កែ
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onDelete(slot)}
+                          className="inline-flex items-center gap-1 rounded bg-rose-500/15 px-2 py-0.5 text-[10px] text-rose-200 transition hover:bg-rose-500/25"
+                        >
+                          <Trash2 className="h-2.5 w-2.5" /> លុប
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                ))
+                  );
+                })
               )}
             </div>
           </div>
@@ -604,10 +653,11 @@ function WeekView({ weekDays, byDay, onEdit, onDelete, onDayClick }) {
 function MonthView({ gridDays, anchorDate, byDay, onDayClick }) {
   const today = new Date();
   const month = anchorDate.getMonth();
+  const mondayFirstDays = [1, 2, 3, 4, 5, 6, 0].map((d) => DAY_SHORT[d]);
   return (
     <Card className="p-3">
       <div className="mb-2 grid grid-cols-7 gap-1 text-center text-[11px] font-medium text-slate-500">
-        {DAY_SHORT.map((name) => (
+        {mondayFirstDays.map((name) => (
           <div key={name}>{name}</div>
         ))}
       </div>
@@ -629,19 +679,24 @@ function MonthView({ gridDays, anchorDate, byDay, onDayClick }) {
                 {date.getDate()}
               </span>
               <div className="mt-1 space-y-1">
-                {slots.slice(0, 3).map((slot) => (
+                {slots.map((slot) => (
                   <div
                     key={slot.id}
-                    className="truncate rounded px-1 py-0.5 text-[10px] text-white/90"
+                    className="break-words rounded px-1 py-0.5 text-[10px] leading-snug text-white/90"
                     style={{ backgroundColor: `${slot.subject_color || '#8b5cf6'}33`, borderLeft: `2px solid ${slot.subject_color || '#8b5cf6'}` }}
-                    title={`${slot.subject_code} · ${to12h(slot.start_time)}`}
+                    title={[
+                      `${slot.subject_code} — ${slot.subject_name}`,
+                      `${to12h(slot.start_time)}–${to12h(slot.end_time)}`,
+                      slot.classroom,
+                      slot.teacher_display,
+                      slot.credits ? `${slot.credits} ក្រេឌីត` : null,
+                      slot.notes,
+                    ].filter(Boolean).join(' · ')}
                   >
-                    {slot.subject_code} {formatTime(slot.start_time)}
+                    <span className="font-medium">{slot.subject_code}</span> {formatTime(slot.start_time)}
+                    {slot.classroom ? <span className="text-slate-300/80"> · {slot.classroom}</span> : null}
                   </div>
                 ))}
-                {slots.length > 3 ? (
-                  <div className="text-[10px] text-slate-500">+{slots.length - 3} more</div>
-                ) : null}
               </div>
             </button>
           );

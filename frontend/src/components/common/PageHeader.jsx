@@ -12,7 +12,7 @@ export default function PageHeader({ title, subtitle = null, icon: Icon = null, 
         ) : null}
         <div>
           {eyebrow ? (
-            <p className="mb-0.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-violet-300/80">{eyebrow}</p>
+            <p className="mb-0.5 text-[11px] font-semibold tracking-wide text-violet-300/80">{eyebrow}</p>
           ) : null}
           <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-[28px]">{title}</h1>
           {subtitle ? <p className="mt-1 max-w-2xl text-sm text-slate-400">{subtitle}</p> : null}

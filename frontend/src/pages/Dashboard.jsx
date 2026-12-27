@@ -29,7 +29,9 @@ import LoadingState, { ErrorState, EmptyState } from '../components/common/State
 import {
   ASSIGNMENT_CATEGORIES,
   ASSIGNMENT_STATUSES,
+  PLAN_STATUSES,
   PRIORITIES,
+  YEAR_STATUSES,
 } from '../utils/constants.js';
 import {
   formatDate,
@@ -38,7 +40,7 @@ import {
   relativeTime,
   daysUntil,
   dayName,
-  formatCurrency,
+  dayFullName,
 } from '../utils/date.js';
 
 function dueTone(deadline, effectiveStatus) {
@@ -68,7 +70,7 @@ export default function Dashboard() {
     };
   }, [data]);
 
-  if (loading && !data) return <LoadingState label="Loading your dashboard…" />;
+  if (loading && !data) return <LoadingState label="កំពុងផ្ទុកផ្ទាំងគ្រប់គ្រងរបស់អ្នក…" />;
   if (error && !data) return <ErrorState error={error} onRetry={reload} />;
   if (!data) return null;
 
@@ -86,9 +88,9 @@ export default function Dashboard() {
   const reminders = data.reminders || [];
   const years = data.academic_progress?.years || [];
 
-  const firstName = (user.name || 'Student').split(' ')[0];
+  const firstName = (user.name || 'និស្សិត').split(' ')[0];
   const hour = new Date().getHours();
-  const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+  const greeting = hour < 12 ? 'អរុណសួស្តី' : hour < 18 ? 'ទិវាសួស្តី' : 'សាយ័ណ្ហសួស្តី';
 
   return (
     <div className="space-y-6">
@@ -98,29 +100,29 @@ export default function Dashboard() {
         <div className="pointer-events-none absolute -bottom-32 left-1/3 h-72 w-72 rounded-full bg-sky-500/10 blur-3xl" />
         <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-violet-300/80">
+            <p className="text-[11px] font-semibold tracking-wide text-violet-300/80">
               {formatLongDate(today.date || new Date())}
             </p>
             <h1 className="mt-1.5 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
               {greeting}, <span className="text-gradient">{firstName}</span> 👋
             </h1>
             <p className="mt-2 max-w-2xl text-sm text-slate-400">
-              {user.university || 'Your university'} · {user.major || 'Undeclared major'}
+              {user.university || 'សាកលវិទ្យាល័យរបស់អ្នក'} · {user.major || 'មិនទាន់កំណត់ជំនាញ'}
               {user.student_id ? ` · ${user.student_id}` : ''}
             </p>
             <div className="mt-4 flex flex-wrap items-center gap-2">
               {currentYear ? (
                 <Badge color="violet" dot>
-                  Year {currentYear.year_number} · {currentYear.title}
+                  ឆ្នាំទី {currentYear.year_number} · {currentYear.title}
                 </Badge>
               ) : null}
               {currentSemester ? (
                 <Badge color="blue" dot>
                   {currentSemester.title}
-                  {currentSemester.start_date ? ` · from ${formatDate(currentSemester.start_date)}` : ''}
+                  {currentSemester.start_date ? ` · ចាប់ពី ${formatDate(currentSemester.start_date)}` : ''}
                 </Badge>
               ) : null}
-              {user.year_level ? <Badge color="slate">Year level {user.year_level}</Badge> : null}
+              {user.year_level ? <Badge color="slate">កម្រិតឆ្នាំទី {user.year_level}</Badge> : null}
             </div>
           </div>
 
@@ -128,22 +130,22 @@ export default function Dashboard() {
             <div className="glass-card flex items-center gap-4 px-4 py-3">
               <ProgressRing value={stats.completionRate} size={64} stroke={6} color="#8b5cf6" />
               <div>
-                <p className="text-xs text-slate-400">Assignments completed</p>
+                <p className="text-xs text-slate-400">កិច្ចការបានបញ្ចប់</p>
                 <p className="text-sm font-semibold text-white">
-                  {stats.counts.completed ?? 0} of {stats.counts.total ?? 0}
+                  {stats.counts.completed ?? 0} នៃ {stats.counts.total ?? 0}
                 </p>
-                <p className="text-[11px] text-slate-500">{stats.counts.overdue ?? 0} overdue</p>
+                <p className="text-[11px] text-slate-500">{stats.counts.overdue ?? 0} ហួសកំណត់</p>
               </div>
             </div>
             <div className="flex flex-wrap gap-2">
               <Button size="sm" icon={Plus} onClick={() => navigate('/assignments')}>
-                New assignment
+                កិច្ចការថ្មី
               </Button>
               <Button size="sm" variant="secondary" icon={CalendarClock} onClick={() => navigate('/planner')}>
-                Plan study
+                រៀបចំផែនការសិក្សា
               </Button>
               <Button size="sm" variant="secondary" icon={Wallet} onClick={() => navigate('/enrollment')}>
-                Payments
+                ការបង់ប្រាក់
               </Button>
             </div>
           </div>
@@ -153,33 +155,33 @@ export default function Dashboard() {
       {/* Stat cards */}
       <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <StatCard
-          label="Pending & in progress"
+          label="កំពុងរង់ចាំ និងកំពុងធ្វើ"
           value={(Number(stats.counts.pending) || 0) + (Number(stats.counts.in_progress) || 0)}
-          sub={`${stats.counts.in_progress ?? 0} in progress`}
+          sub={`${stats.counts.in_progress ?? 0} កំពុងធ្វើ`}
           icon={ListChecks}
           tone="blue"
         />
         <StatCard
-          label="Overdue"
+          label="ហួសកំណត់"
           value={stats.counts.overdue ?? 0}
-          sub={overdue.length ? `Next: ${overdue[0]?.title}` : 'All caught up 🎉'}
+          sub={overdue.length ? `បន្ទាប់៖ ${overdue[0]?.title}` : 'រួចរាល់ទាំងអស់ 🎉'}
           icon={AlertTriangle}
           tone={Number(stats.counts.overdue) > 0 ? 'rose' : 'emerald'}
         />
         <StatCard
-          label="Pending homework"
+          label="កិច្ចការផ្ទះកំពុងរង់ចាំ"
           value={data.pending_homework ?? 0}
-          sub="Homework items not completed"
+          sub="កិច្ចការផ្ទះមិនទាន់បញ្ចប់"
           icon={BookOpen}
           tone="amber"
         />
         <StatCard
-          label="Credits earned"
+          label="ក្រេឌីតទទួលបាន"
           value={stats.progress.total_credits ?? 0}
           sub={
             stats.progress.average_score !== null && stats.progress.average_score !== undefined
-              ? `Weighted average ${Number(stats.progress.average_score).toFixed(1)}%`
-              : `${stats.progress.subject_count ?? 0} subjects tracked`
+              ? `មធ្យមភាគមានទម្ងន់ ${Number(stats.progress.average_score).toFixed(1)}%`
+              : `${stats.progress.subject_count ?? 0} មុខវិជ្ជាបានតាមដាន`
           }
           icon={GraduationCap}
           tone="violet"
@@ -192,12 +194,12 @@ export default function Dashboard() {
           {/* Today's schedule */}
           <Card className="p-5">
             <CardHeader
-              title="Today's university schedule"
-              subtitle={today.day_name ? `${today.day_name} · weekly timetable` : 'Weekly timetable'}
+              title="កាលវិភាគសាកលវិទ្យាល័យថ្ងៃនេះ"
+              subtitle={today.day_of_week !== undefined ? `${dayFullName(today.day_of_week)} · កាលវិភាគប្រចាំសប្តាហ៍` : 'កាលវិភាគប្រចាំសប្តាហ៍'}
               icon={CalendarDays}
               action={
                 <Link to="/schedule" className="inline-flex items-center gap-1 text-xs text-violet-300 hover:text-violet-200">
-                  Full schedule <ArrowRight className="h-3.5 w-3.5" />
+                  កាលវិភាគពេញ <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               }
             />
@@ -205,8 +207,8 @@ export default function Dashboard() {
               {todayClasses.length === 0 ? (
                 <EmptyState
                   icon={CalendarDays}
-                  title="No classes today"
-                  description="Enjoy the free day, or use it to get ahead on assignments and study plans."
+                  title="គ្មានម៉ោងរៀនថ្ងៃនេះទេ"
+                  description="រីករាយនឹងថ្ងៃទំនេរ ឬប្រើពេលនេះដើម្បីធ្វើកិច្ចការ និងរៀបចំផែនការសិក្សា។"
                   className="py-8"
                 />
               ) : (
@@ -222,18 +224,20 @@ export default function Dashboard() {
                         <p className="text-[11px] text-slate-500">{formatTime(slot.end_time)}</p>
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-medium text-slate-100">
+                        <p className="break-words text-sm font-medium leading-snug text-slate-100">
                           <span className="mr-1.5 text-violet-300">{slot.subject_code}</span>
                           {slot.subject_name}
                         </p>
                         <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-slate-400">
-                          {slot.teacher_display ? <span>{slot.teacher_display}</span> : null}
+                          {slot.credits ? <span>{slot.credits} ក្រេឌីត</span> : null}
+                          {slot.teacher_display ? <span className="break-words">{slot.teacher_display}</span> : null}
                           {slot.classroom ? (
-                            <span className="inline-flex items-center gap-1">
-                              <MapPin className="h-3 w-3" /> {slot.classroom}
+                            <span className="inline-flex items-center gap-1 break-words">
+                              <MapPin className="h-3 w-3 shrink-0" /> {slot.classroom}
                             </span>
                           ) : null}
                         </p>
+                        {slot.notes ? <p className="mt-0.5 break-words text-[11px] text-slate-500">{slot.notes}</p> : null}
                       </div>
                     </li>
                   ))}
@@ -245,18 +249,18 @@ export default function Dashboard() {
           {/* Upcoming deadlines */}
           <Card className="p-5">
             <CardHeader
-              title="Upcoming deadlines"
-              subtitle="Assignments, homework, projects and exams due soon"
+              title="កាលបរិច្ឆេទផុតកំណត់ជិតមកដល់"
+              subtitle="កិច្ចការ កិច្ចការផ្ទះ គម្រោង និងការប្រឡងដែលជិតដល់ថ្ងៃកំណត់"
               icon={Clock}
               action={
                 <Link to="/assignments" className="inline-flex items-center gap-1 text-xs text-violet-300 hover:text-violet-200">
-                  All assignments <ArrowRight className="h-3.5 w-3.5" />
+                  កិច្ចការទាំងអស់ <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               }
             />
             <div className="mt-4">
               {deadlines.length === 0 ? (
-                <EmptyState icon={CheckCircle2} title="No upcoming deadlines" description="You're all caught up." className="py-8" />
+                <EmptyState icon={CheckCircle2} title="គ្មានកាលបរិច្ឆេទផុតកំណត់ជិតមកដល់ទេ" description="អ្នកបានបញ្ចប់ការងារទាំងអស់ហើយ។" className="py-8" />
               ) : (
                 <ul className="divide-y divide-white/6">
                   {deadlines.map((item) => {
@@ -293,17 +297,17 @@ export default function Dashboard() {
           {/* Pending homework + active projects */}
           <div className="grid gap-5 md:grid-cols-2">
             <Card className="p-5">
-              <CardHeader title="Pending homework" subtitle={`${data.pending_homework ?? 0} open`} icon={BookOpen} />
+              <CardHeader title="កិច្ចការផ្ទះកំពុងរង់ចាំ" subtitle={`${data.pending_homework ?? 0} មិនទាន់បញ្ចប់`} icon={BookOpen} />
               <div className="mt-4">
                 {(data.homework_items || []).length === 0 ? (
-                  <EmptyState icon={CheckCircle2} title="No pending homework" description="Homework is all done." className="py-6" />
+                  <EmptyState icon={CheckCircle2} title="គ្មានកិច្ចការផ្ទះកំពុងរង់ចាំទេ" description="កិច្ចការផ្ទះទាំងអស់បានបញ្ចប់ហើយ។" className="py-6" />
                 ) : (
                   <ul className="space-y-2">
                     {data.homework_items.map((item) => (
                       <li key={item.id} className="rounded-xl border border-white/8 bg-night-900/40 px-3 py-2.5">
                         <p className="truncate text-sm text-slate-100">{item.title}</p>
                         <div className="mt-1 flex items-center justify-between gap-2 text-[11px] text-slate-400">
-                          <span>{item.subject_code || 'General'}</span>
+                          <span>{item.subject_code || 'ទូទៅ'}</span>
                           <Badge color={dueTone(item.deadline, item.effective_status)}>{relativeTime(item.deadline)}</Badge>
                         </div>
                       </li>
@@ -315,18 +319,18 @@ export default function Dashboard() {
 
             <Card className="p-5">
               <CardHeader
-                title="Active projects"
-                subtitle="In progress & planned"
+                title="គម្រោងកំពុងដំណើរការ"
+                subtitle="កំពុងធ្វើ និងបានរៀបចំផែនការ"
                 icon={FolderKanban}
                 action={
                   <Link to="/projects" className="text-xs text-violet-300 hover:text-violet-200">
-                    View all
+                    មើលទាំងអស់
                   </Link>
                 }
               />
               <div className="mt-4">
                 {activeProjects.length === 0 ? (
-                  <EmptyState icon={FolderKanban} title="No active projects" description="Create a project to start tracking progress." className="py-6" />
+                  <EmptyState icon={FolderKanban} title="គ្មានគម្រោងកំពុងដំណើរការទេ" description="បង្កើតគម្រោងដើម្បីចាប់ផ្តើមតាមដានវឌ្ឍនភាព។" className="py-6" />
                 ) : (
                   <ul className="space-y-3">
                     {activeProjects.map((project) => (
@@ -339,8 +343,8 @@ export default function Dashboard() {
                           <ProgressBar value={project.progress} color={project.subject_color || 'violet'} height="h-1.5" />
                         </div>
                         <div className="mt-1 flex items-center justify-between text-[11px] text-slate-400">
-                          <span>{project.subject_code || 'Personal'}</span>
-                          <span>{project.deadline ? `Due ${formatDate(project.deadline)}` : 'No deadline'}</span>
+                          <span>{project.subject_code || 'ផ្ទាល់ខ្លួន'}</span>
+                          <span>{project.deadline ? `កំណត់ ${formatDate(project.deadline)}` : 'គ្មានកាលបរិច្ឆេទកំណត់'}</span>
                         </div>
                       </li>
                     ))}
@@ -356,18 +360,18 @@ export default function Dashboard() {
           {/* Study goals */}
           <Card className="p-5">
             <CardHeader
-              title="Study goals"
-              subtitle={`${data.goals_summary?.completed ?? 0} of ${data.goals_summary?.total ?? 0} completed`}
+              title="គោលដៅសិក្សា"
+              subtitle={`បានបញ្ចប់ ${data.goals_summary?.completed ?? 0} នៃ ${data.goals_summary?.total ?? 0}`}
               icon={Target}
               action={
                 <Link to="/planner" className="text-xs text-violet-300 hover:text-violet-200">
-                  Manage
+                  គ្រប់គ្រង
                 </Link>
               }
             />
             <div className="mt-4">
               {goals.length === 0 ? (
-                <EmptyState icon={Target} title="No active goals" description="Set a study goal in the planner." className="py-6" />
+                <EmptyState icon={Target} title="គ្មានគោលដៅកំពុងដំណើរការទេ" description="កំណត់គោលដៅសិក្សាក្នុងផែនការសិក្សា។" className="py-6" />
               ) : (
                 <ul className="space-y-3">
                   {goals.map((goal) => (
@@ -380,7 +384,7 @@ export default function Dashboard() {
                         <ProgressBar value={goal.progress} color="emerald" height="h-1.5" />
                       </div>
                       {goal.target_date ? (
-                        <p className="mt-1 text-[11px] text-slate-500">Target {formatDate(goal.target_date)}</p>
+                        <p className="mt-1 text-[11px] text-slate-500">គោលដៅ {formatDate(goal.target_date)}</p>
                       ) : null}
                     </li>
                   ))}
@@ -392,18 +396,18 @@ export default function Dashboard() {
           {/* Today's study plan */}
           <Card className="p-5">
             <CardHeader
-              title="Today's study plan"
-              subtitle="Sessions scheduled for today"
+              title="ផែនការសិក្សាថ្ងៃនេះ"
+              subtitle="វគ្គសិក្សាដែលបានកំណត់សម្រាប់ថ្ងៃនេះ"
               icon={CalendarClock}
               action={
                 <Link to="/planner" className="text-xs text-violet-300 hover:text-violet-200">
-                  Planner
+                  ផែនការ
                 </Link>
               }
             />
             <div className="mt-4">
               {todayPlans.length === 0 ? (
-                <EmptyState icon={CalendarClock} title="Nothing planned today" description="Add a study session in the planner." className="py-6" />
+                <EmptyState icon={CalendarClock} title="គ្មានផែនការសម្រាប់ថ្ងៃនេះទេ" description="បន្ថែមវគ្គសិក្សាក្នុងផែនការសិក្សា។" className="py-6" />
               ) : (
                 <ul className="space-y-2">
                   {todayPlans.map((plan) => (
@@ -412,12 +416,12 @@ export default function Dashboard() {
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm text-slate-100">{plan.title}</p>
                         <p className="text-[11px] text-slate-400">
-                          {plan.start_time ? `${formatTime(plan.start_time)}${plan.end_time ? `–${formatTime(plan.end_time)}` : ''}` : 'No time set'}
+                          {plan.start_time ? `${formatTime(plan.start_time)}${plan.end_time ? `–${formatTime(plan.end_time)}` : ''}` : 'មិនបានកំណត់ម៉ោង'}
                           {plan.subject_code ? ` · ${plan.subject_code}` : ''}
                         </p>
                       </div>
-                      <Badge color={plan.status === 'completed' ? 'emerald' : plan.status === 'in_progress' ? 'blue' : 'slate'}>
-                        {plan.status.replace('_', ' ')}
+                      <Badge color={PLAN_STATUSES[plan.status]?.color || 'slate'}>
+                        {PLAN_STATUSES[plan.status]?.label || plan.status}
                       </Badge>
                     </li>
                   ))}
@@ -428,10 +432,10 @@ export default function Dashboard() {
 
           {/* Reminders */}
           <Card className="p-5">
-            <CardHeader title="Reminders" subtitle="Upcoming open reminders" icon={Clock} />
+            <CardHeader title="ការរំលឹក" subtitle="ការរំលឹកដែលមិនទាន់បញ្ចប់" icon={Clock} />
             <div className="mt-4">
               {reminders.length === 0 ? (
-                <p className="text-xs text-slate-500">No open reminders.</p>
+                <p className="text-xs text-slate-500">គ្មានការរំលឹកដែលមិនទាន់បញ្ចប់ទេ។</p>
               ) : (
                 <ul className="space-y-2">
                   {reminders.map((reminder) => (
@@ -451,12 +455,12 @@ export default function Dashboard() {
           {/* Academic progress overview */}
           <Card className="p-5">
             <CardHeader
-              title="Academic progress"
-              subtitle="Credits and average score per year"
+              title="វឌ្ឍនភាពការសិក្សា"
+              subtitle="ក្រេឌីត និងពិន្ទុមធ្យមក្នុងមួយឆ្នាំ"
               icon={GraduationCap}
               action={
                 <Link to="/journey" className="text-xs text-violet-300 hover:text-violet-200">
-                  Journey
+                  ដំណើរសិក្សា
                 </Link>
               }
             />
@@ -467,8 +471,8 @@ export default function Dashboard() {
                   <div key={year.id}>
                     <div className="flex items-center justify-between text-xs">
                       <span className="text-slate-200">
-                        Year {year.year_number}
-                        <span className="ml-2 text-slate-500">{year.credits} credits</span>
+                        ឆ្នាំទី {year.year_number}
+                        <span className="ml-2 text-slate-500">{year.credits} ក្រេឌីត</span>
                       </span>
                       <span className="text-slate-400">{avg !== null ? `${avg.toFixed(1)}%` : '—'}</span>
                     </div>
@@ -480,7 +484,7 @@ export default function Dashboard() {
                       />
                     </div>
                     <p className="mt-1 text-[11px] text-slate-500">
-                      {year.subject_count} subjects · {year.graded_count} graded · {year.status}
+                      {year.subject_count} មុខវិជ្ជា · បានដាក់ពិន្ទុ {year.graded_count} · {YEAR_STATUSES[year.status]?.label || year.status}
                     </p>
                   </div>
                 );
@@ -490,15 +494,15 @@ export default function Dashboard() {
 
           {/* Quick links */}
           <Card className="p-5">
-            <CardHeader title="Quick actions" subtitle="Jump straight to a module" icon={Plus} />
+            <CardHeader title="សកម្មភាពរហ័ស" subtitle="ចូលទៅកាន់ម៉ូឌុលណាមួយភ្លាមៗ" icon={Plus} />
             <div className="mt-4 grid grid-cols-2 gap-2">
               {[
-                { to: '/assignments', label: 'Assignments', icon: ListChecks },
-                { to: '/schedule', label: 'Schedule', icon: CalendarDays },
-                { to: '/subjects', label: 'Subjects', icon: BookOpen },
-                { to: '/groups', label: 'Group work', icon: FolderKanban },
-                { to: '/notes', label: 'Notes', icon: StickyNote },
-                { to: '/reports', label: 'Reports', icon: GraduationCap },
+                { to: '/assignments', label: 'កិច្ចការ', icon: ListChecks },
+                { to: '/schedule', label: 'កាលវិភាគ', icon: CalendarDays },
+                { to: '/subjects', label: 'មុខវិជ្ជា', icon: BookOpen },
+                { to: '/groups', label: 'កិច្ចការក្រុម', icon: FolderKanban },
+                { to: '/notes', label: 'កំណត់ចំណាំ', icon: StickyNote },
+                { to: '/reports', label: 'របាយការណ៍', icon: GraduationCap },
               ].map(({ to, label, icon: Icon }) => (
                 <button
                   key={label}

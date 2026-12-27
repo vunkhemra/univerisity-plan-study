@@ -47,9 +47,9 @@ function GroupFormModal({ onClose, group, subjects, onSaved }) {
   const submit = async (event) => {
     event.preventDefault();
     const local = {};
-    if (!form.name.trim()) local.name = 'Group name is required.';
+    if (!form.name.trim()) local.name = 'តម្រូវឱ្យបញ្ចូលឈ្មោះក្រុម។';
     if (form.shared_link && !/^https?:\/\//i.test(form.shared_link.trim())) {
-      local.shared_link = 'Link must start with http:// or https://';
+      local.shared_link = 'តំណត្រូវតែចាប់ផ្តើមដោយ http:// ឬ https://';
     }
     if (Object.keys(local).length) {
       setErrors(local);
@@ -70,12 +70,12 @@ function GroupFormModal({ onClose, group, subjects, onSaved }) {
       };
       if (group) await groupsApi.update(group.id, payload);
       else await groupsApi.create(payload);
-      toast.success(group ? 'Group updated.' : 'Group created.');
+      toast.success(group ? 'បានកែប្រែក្រុម។' : 'បានបង្កើតក្រុម។');
       onSaved();
       onClose();
     } catch (error) {
       if (error.errors && Object.keys(error.errors).length) setErrors(error.errors);
-      toast.error(error.message || 'Could not save the group.');
+      toast.error(error.message || 'មិនអាចរក្សាទុកក្រុមបានទេ។');
     } finally {
       setBusy(false);
     }
@@ -85,47 +85,47 @@ function GroupFormModal({ onClose, group, subjects, onSaved }) {
     <Modal
       open
       onClose={onClose}
-      title={group ? `Edit ${group.name}` : 'New group'}
-      subtitle="Group assignments, members, responsibilities and shared links."
+      title={group ? `កែសម្រួល ${group.name}` : 'ក្រុមថ្មី'}
+      subtitle="កិច្ចការក្រុម សមាជិក ទំនួលខុសត្រូវ និងតំណចែករំលែក។"
       icon={Users}
       busy={busy}
       size="lg"
       footer={
         <>
-          <Button variant="ghost" onClick={onClose} disabled={busy}>Cancel</Button>
-          <Button type="submit" form="group-form" loading={busy}>{group ? 'Save changes' : 'Create group'}</Button>
+          <Button variant="ghost" onClick={onClose} disabled={busy}>បោះបង់</Button>
+          <Button type="submit" form="group-form" loading={busy}>{group ? 'រក្សាទុកការផ្លាស់ប្តូរ' : 'បង្កើតក្រុម'}</Button>
         </>
       }
     >
       <form id="group-form" onSubmit={submit} className="grid gap-4 sm:grid-cols-2" noValidate>
-        <Field label="Group name" htmlFor="grp-name" error={errors.name} required>
-          <Input id="grp-name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} error={errors.name} placeholder="e.g. Team Nebula" />
+        <Field label="ឈ្មោះក្រុម" htmlFor="grp-name" error={errors.name} required>
+          <Input id="grp-name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} error={errors.name} placeholder="ឧ. Team Nebula" />
         </Field>
-        <Field label="Project title" htmlFor="grp-title" error={errors.project_title}>
-          <Input id="grp-title" value={form.project_title} onChange={(e) => setForm({ ...form, project_title: e.target.value })} placeholder="e.g. Campus Event Platform" />
+        <Field label="ចំណងជើងគម្រោង" htmlFor="grp-title" error={errors.project_title}>
+          <Input id="grp-title" value={form.project_title} onChange={(e) => setForm({ ...form, project_title: e.target.value })} placeholder="ឧ. វេទិកាព្រឹត្តិការណ៍សាកលវិទ្យាល័យ" />
         </Field>
-        <Field label="Subject" htmlFor="grp-subject" error={errors.subject_id}>
+        <Field label="មុខវិជ្ជា" htmlFor="grp-subject" error={errors.subject_id}>
           <Select id="grp-subject" value={form.subject_id} onChange={(e) => setForm({ ...form, subject_id: e.target.value })}>
-            <option value="">No subject</option>
+            <option value="">គ្មានមុខវិជ្ជា</option>
             {subjects.map((s) => (
               <option key={s.id} value={s.id}>{s.code} — {s.name}</option>
             ))}
           </Select>
         </Field>
-        <Field label="Deadline" htmlFor="grp-deadline" error={errors.deadline}>
+        <Field label="កាលបរិច្ឆេទកំណត់" htmlFor="grp-deadline" error={errors.deadline}>
           <Input id="grp-deadline" type="datetime-local" value={form.deadline} onChange={(e) => setForm({ ...form, deadline: e.target.value })} />
         </Field>
-        <Field label="Shared link" htmlFor="grp-link" error={errors.shared_link} hint="GitHub, Google Docs, Drive — any http(s) link.">
+        <Field label="តំណចែករំលែក" htmlFor="grp-link" error={errors.shared_link} hint="GitHub, Google Docs, Drive — តំណ http(s) ណាមួយ។">
           <Input id="grp-link" value={form.shared_link} onChange={(e) => setForm({ ...form, shared_link: e.target.value })} error={errors.shared_link} placeholder="https://…" />
         </Field>
-        <Field label="Status" htmlFor="grp-status" error={errors.status}>
+        <Field label="ស្ថានភាព" htmlFor="grp-status" error={errors.status}>
           <Select id="grp-status" value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}>
             {Object.entries(GROUP_STATUSES).map(([value, s]) => (
               <option key={value} value={value}>{s.label}</option>
             ))}
           </Select>
         </Field>
-        <Field label={`Progress — ${form.progress}%`} htmlFor="grp-progress" error={errors.progress} className="sm:col-span-2">
+        <Field label={`វឌ្ឍនភាព — ${form.progress}%`} htmlFor="grp-progress" error={errors.progress} className="sm:col-span-2">
           <input
             id="grp-progress"
             type="range"
@@ -137,7 +137,7 @@ function GroupFormModal({ onClose, group, subjects, onSaved }) {
             className="w-full accent-violet-500"
           />
         </Field>
-        <Field label="Description" htmlFor="grp-desc" error={errors.description} className="sm:col-span-2">
+        <Field label="ការពិពណ៌នា" htmlFor="grp-desc" error={errors.description} className="sm:col-span-2">
           <Textarea id="grp-desc" rows={3} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
         </Field>
       </form>
@@ -159,7 +159,7 @@ function MemberFormModal({ onClose, groupId, member, onSaved }) {
   const submit = async (event) => {
     event.preventDefault();
     if (!form.name.trim()) {
-      setErrors({ name: 'Name is required.' });
+      setErrors({ name: 'តម្រូវឱ្យបញ្ចូលឈ្មោះ។' });
       return;
     }
     setErrors({});
@@ -173,12 +173,12 @@ function MemberFormModal({ onClose, groupId, member, onSaved }) {
       };
       if (member) await groupsApi.updateMember(groupId, member.id, payload);
       else await groupsApi.addMember(groupId, payload);
-      toast.success(member ? 'Member updated.' : 'Member added.');
+      toast.success(member ? 'បានកែប្រែសមាជិក។' : 'បានបន្ថែមសមាជិក។');
       onSaved();
       onClose();
     } catch (error) {
       if (error.errors && Object.keys(error.errors).length) setErrors(error.errors);
-      toast.error(error.message || 'Could not save the member.');
+      toast.error(error.message || 'មិនអាចរក្សាទុកសមាជិកបានទេ។');
     } finally {
       setBusy(false);
     }
@@ -188,29 +188,29 @@ function MemberFormModal({ onClose, groupId, member, onSaved }) {
     <Modal
       open
       onClose={onClose}
-      title={member ? `Edit ${member.name}` : 'Add group member'}
-      subtitle="Members, roles and responsibilities are stored with the group."
+      title={member ? `កែសម្រួល ${member.name}` : 'បន្ថែមសមាជិកក្រុម'}
+      subtitle="សមាជិក តួនាទី និងទំនួលខុសត្រូវត្រូវបានរក្សាទុកជាមួយក្រុម។"
       icon={UserPlus}
       busy={busy}
       footer={
         <>
-          <Button variant="ghost" onClick={onClose} disabled={busy}>Cancel</Button>
-          <Button type="submit" form="member-form" loading={busy}>{member ? 'Save changes' : 'Add member'}</Button>
+          <Button variant="ghost" onClick={onClose} disabled={busy}>បោះបង់</Button>
+          <Button type="submit" form="member-form" loading={busy}>{member ? 'រក្សាទុកការផ្លាស់ប្តូរ' : 'បន្ថែមសមាជិក'}</Button>
         </>
       }
     >
       <form id="member-form" onSubmit={submit} className="grid gap-4 sm:grid-cols-2" noValidate>
-        <Field label="Name" htmlFor="mem-name" error={errors.name} required>
+        <Field label="ឈ្មោះ" htmlFor="mem-name" error={errors.name} required>
           <Input id="mem-name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} error={errors.name} />
         </Field>
-        <Field label="Email" htmlFor="mem-email" error={errors.email}>
+        <Field label="អ៊ីមែល" htmlFor="mem-email" error={errors.email}>
           <Input id="mem-email" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} error={errors.email} />
         </Field>
-        <Field label="Role" htmlFor="mem-role" error={errors.role} hint="e.g. Team Lead, Developer, Designer">
+        <Field label="តួនាទី" htmlFor="mem-role" error={errors.role} hint="ឧ. ប្រធានក្រុម, អ្នកអភិវឌ្ឍន៍, អ្នករចនា">
           <Input id="mem-role" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })} />
         </Field>
-        <Field label="Responsibility" htmlFor="mem-resp" error={errors.responsibility}>
-          <Input id="mem-resp" value={form.responsibility} onChange={(e) => setForm({ ...form, responsibility: e.target.value })} placeholder="What are they responsible for?" />
+        <Field label="ទំនួលខុសត្រូវ" htmlFor="mem-resp" error={errors.responsibility}>
+          <Input id="mem-resp" value={form.responsibility} onChange={(e) => setForm({ ...form, responsibility: e.target.value })} placeholder="តើពួកគេទទួលខុសត្រូវលើអ្វី?" />
         </Field>
       </form>
     </Modal>
@@ -232,13 +232,13 @@ function GroupDetailModal({ groupId, onClose, onChanged }) {
   };
 
   const removeMember = async (member) => {
-    if (!window.confirm(`Remove ${member.name} from the group?`)) return;
+    if (!window.confirm(`ដក ${member.name} ចេញពីក្រុមមែនទេ?`)) return;
     try {
       await groupsApi.removeMember(groupId, member.id);
-      toast.success('Member removed.');
+      toast.success('បានដកសមាជិកចេញ។');
       refresh();
     } catch (error) {
-      toast.error(error.message || 'Could not remove the member.');
+      toast.error(error.message || 'មិនអាចដកសមាជិកចេញបានទេ។');
     }
   };
 
@@ -247,13 +247,13 @@ function GroupDetailModal({ groupId, onClose, onChanged }) {
       <Modal
         open
         onClose={onClose}
-        title={group ? group.name : 'Group details'}
-        subtitle={group?.project_title || 'Group assignment'}
+        title={group ? group.name : 'ព័ត៌មានលម្អិតក្រុម'}
+        subtitle={group?.project_title || 'កិច្ចការក្រុម'}
         icon={Users}
         size="lg"
       >
         {detail.loading && !group ? (
-          <LoadingState label="Loading group…" />
+          <LoadingState label="កំពុងផ្ទុកក្រុម…" />
         ) : detail.error ? (
           <ErrorState error={detail.error} onRetry={detail.reload} />
         ) : group ? (
@@ -272,7 +272,7 @@ function GroupDetailModal({ groupId, onClose, onChanged }) {
 
             <div>
               <div className="flex items-center justify-between text-xs">
-                <span className="text-slate-400">Group progress</span>
+                <span className="text-slate-400">វឌ្ឍនភាពក្រុម</span>
                 <span className="font-semibold text-white">{group.progress}%</span>
               </div>
               <div className="mt-1.5">
@@ -289,19 +289,19 @@ function GroupDetailModal({ groupId, onClose, onChanged }) {
                 rel="noreferrer noopener"
                 className="inline-flex items-center gap-1.5 rounded-lg border border-sky-400/25 bg-sky-500/10 px-3 py-1.5 text-xs text-sky-200 hover:bg-sky-500/20"
               >
-                <Link2 className="h-3.5 w-3.5" /> Shared link <ExternalLink className="h-3 w-3" />
+                <Link2 className="h-3.5 w-3.5" /> តំណចែករំលែក <ExternalLink className="h-3 w-3" />
               </a>
             ) : null}
 
             <div>
               <CardHeader
-                title="Members"
-                subtitle={`${members.length} member${members.length === 1 ? '' : 's'}`}
+                title="សមាជិក"
+                subtitle={`${members.length} នាក់`}
                 icon={Users}
-                action={<Button size="sm" variant="secondary" icon={UserPlus} onClick={() => setMemberTarget({ member: null })}>Add member</Button>}
+                action={<Button size="sm" variant="secondary" icon={UserPlus} onClick={() => setMemberTarget({ member: null })}>បន្ថែមសមាជិក</Button>}
               />
               {members.length === 0 ? (
-                <EmptyState icon={Users} title="No members yet" description="Add the people in your group and what they are responsible for." className="mt-3 py-6" />
+                <EmptyState icon={Users} title="មិនទាន់មានសមាជិកនៅឡើយទេ" description="បន្ថែមសមាជិកក្នុងក្រុមរបស់អ្នក និងទំនួលខុសត្រូវរបស់ពួកគេ។" className="mt-3 py-6" />
               ) : (
                 <ul className="mt-3 space-y-2">
                   {members.map((member) => (
@@ -328,10 +328,10 @@ function GroupDetailModal({ groupId, onClose, onChanged }) {
                         ) : null}
                       </div>
                       <div className="flex shrink-0 items-center gap-1">
-                        <button type="button" onClick={() => setMemberTarget({ member })} className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white" title="Edit member">
+                        <button type="button" onClick={() => setMemberTarget({ member })} className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white" title="កែសម្រួលសមាជិក">
                           <Pencil className="h-3.5 w-3.5" />
                         </button>
-                        <button type="button" onClick={() => removeMember(member)} className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-500/20 hover:text-rose-200" title="Remove member">
+                        <button type="button" onClick={() => removeMember(member)} className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-500/20 hover:text-rose-200" title="ដកសមាជិក">
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
                       </div>
@@ -342,7 +342,7 @@ function GroupDetailModal({ groupId, onClose, onChanged }) {
             </div>
 
             <div className="border-t border-white/8 pt-4">
-              <p className="mb-2 text-xs font-medium text-slate-300">Attachments</p>
+              <p className="mb-2 text-xs font-medium text-slate-300">ឯកសារភ្ជាប់</p>
               <AttachmentsPanel
                 entityType="group"
                 entityId={group.id}
@@ -389,23 +389,23 @@ export default function Groups() {
   const refresh = () => setVersion((v) => v + 1);
 
   const remove = async (group) => {
-    if (!window.confirm(`Delete group "${group.name}"? Members and attachments are removed too.`)) return;
+    if (!window.confirm(`លុបក្រុម "${group.name}" មែនទេ? សមាជិក និងឯកសារភ្ជាប់ក៏នឹងត្រូវលុបផងដែរ។`)) return;
     try {
       await groupsApi.remove(group.id);
-      toast.success('Group deleted.');
+      toast.success('បានលុបក្រុម។');
       refresh();
     } catch (error) {
-      toast.error(error.message || 'Could not delete the group.');
+      toast.error(error.message || 'មិនអាចលុបក្រុមបានទេ។');
     }
   };
 
   return (
     <div>
       <PageHeader
-        title="Group Work"
-        subtitle="Track group assignments: create teams, add members, assign responsibilities, set deadlines, store shared links and monitor progress."
+        title="កិច្ចការក្រុម"
+        subtitle="តាមដានកិច្ចការក្រុម៖ បង្កើតក្រុម បន្ថែមសមាជិក កំណត់ទំនួលខុសត្រូវ កាលបរិច្ឆេទកំណត់ តំណចែករំលែក និងវឌ្ឍនភាព។"
         icon={Users}
-        actions={<Button icon={Plus} onClick={() => setModal({ group: null })}>New group</Button>}
+        actions={<Button icon={Plus} onClick={() => setModal({ group: null })}>ក្រុមថ្មី</Button>}
       />
 
       <Card className="mb-5 flex flex-col gap-3 p-3 sm:flex-row sm:items-center">
@@ -413,32 +413,32 @@ export default function Groups() {
           <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
           <Input
             className="py-2 pl-8 text-sm"
-            placeholder="Search groups, projects or descriptions…"
+            placeholder="ស្វែងរកក្រុម គម្រោង ឬការពិពណ៌នា…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
         <div className="flex items-center gap-2">
-          <Select className="w-auto py-2 text-xs" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} aria-label="Status filter">
-            <option value="">All statuses</option>
+          <Select className="w-auto py-2 text-xs" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} aria-label="តម្រងស្ថានភាព">
+            <option value="">គ្រប់ស្ថានភាព</option>
             {Object.entries(GROUP_STATUSES).map(([value, s]) => (
               <option key={value} value={value}>{s.label}</option>
             ))}
           </Select>
-          <span className="text-xs text-slate-400">{groups.length} group{groups.length === 1 ? '' : 's'}</span>
+          <span className="text-xs text-slate-400">{groups.length} ក្រុម</span>
         </div>
       </Card>
 
       {listState.loading && !listState.data ? (
-        <LoadingState label="Loading groups…" />
+        <LoadingState label="កំពុងផ្ទុកក្រុម…" />
       ) : listState.error ? (
         <ErrorState error={listState.error} onRetry={listState.reload} />
       ) : groups.length === 0 ? (
         <EmptyState
           icon={Users}
-          title="No groups yet"
-          description="Create a group for your next team assignment and add your members."
-          action={<Button icon={Plus} onClick={() => setModal({ group: null })}>New group</Button>}
+          title="មិនទាន់មានក្រុមនៅឡើយទេ"
+          description="បង្កើតក្រុមសម្រាប់កិច្ចការក្រុមបន្ទាប់របស់អ្នក ហើយបន្ថែមសមាជិក។"
+          action={<Button icon={Plus} onClick={() => setModal({ group: null })}>ក្រុមថ្មី</Button>}
         />
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">
@@ -454,10 +454,10 @@ export default function Groups() {
                   {group.project_title ? <p className="text-sm text-slate-300">{group.project_title}</p> : null}
                 </button>
                 <div className="flex shrink-0 items-center gap-0.5">
-                  <button type="button" onClick={() => setModal({ group })} className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white" title="Edit group">
+                  <button type="button" onClick={() => setModal({ group })} className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white" title="កែសម្រួលក្រុម">
                     <Pencil className="h-3.5 w-3.5" />
                   </button>
-                  <button type="button" onClick={() => remove(group)} className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-500/20 hover:text-rose-200" title="Delete group">
+                  <button type="button" onClick={() => remove(group)} className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-500/20 hover:text-rose-200" title="លុបក្រុម">
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
                 </div>
@@ -467,7 +467,7 @@ export default function Groups() {
 
               <div className="mt-3">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-slate-400">Progress</span>
+                  <span className="text-slate-400">វឌ្ឍនភាព</span>
                   <span className="font-semibold text-white">{group.progress}%</span>
                 </div>
                 <div className="mt-1.5">
@@ -476,17 +476,17 @@ export default function Groups() {
               </div>
 
               <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-slate-400">
-                <span className="inline-flex items-center gap-1"><UserIcon className="h-3 w-3" /> {group.member_count} member{group.member_count === 1 ? '' : 's'}</span>
+                <span className="inline-flex items-center gap-1"><UserIcon className="h-3 w-3" /> សមាជិក {group.member_count} នាក់</span>
                 {group.deadline ? (
                   <span className="inline-flex items-center gap-1"><CalendarClock className="h-3 w-3" /> {formatDate(group.deadline)} · {relativeTime(group.deadline)}</span>
                 ) : null}
-                {group.shared_link ? <span className="inline-flex items-center gap-1"><Link2 className="h-3 w-3" /> Shared link</span> : null}
+                {group.shared_link ? <span className="inline-flex items-center gap-1"><Link2 className="h-3 w-3" /> តំណចែករំលែក</span> : null}
               </div>
 
               <div className="mt-3 flex items-center justify-between border-t border-white/6 pt-2.5 text-[11px] text-slate-500">
-                <span>{group.attachment_count} attachment{group.attachment_count === 1 ? '' : 's'}</span>
+                <span>ឯកសារភ្ជាប់ {group.attachment_count}</span>
                 <button type="button" onClick={() => setDetailId(group.id)} className="text-violet-300 hover:text-violet-200">
-                  Open group →
+                  បើកក្រុម →
                 </button>
               </div>
             </Card>

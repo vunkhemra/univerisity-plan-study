@@ -23,7 +23,7 @@ function RequireAuth({ children }) {
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center">
-        <LoadingState label="Loading University Hub…" />
+        <LoadingState label="កំពុងផ្ទុក University Hub…" />
       </div>
     );
   }
@@ -40,7 +40,7 @@ export default function App() {
     <Routes>
       <Route
         path="/login"
-        element={loading ? <LoadingState label="Checking session…" /> : authenticated ? <Navigate to="/" replace /> : <Login />}
+        element={loading ? <LoadingState label="កំពុងពិនិត្យសម័យប្រជុំ…" /> : authenticated ? <Navigate to="/" replace /> : <Login />}
       />
       <Route
         element={

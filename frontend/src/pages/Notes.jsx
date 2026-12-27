@@ -39,7 +39,7 @@ function NoteFormModal({ onClose, note, subjects, onSaved }) {
   const submit = async (event) => {
     event.preventDefault();
     const local = {};
-    if (!form.title.trim()) local.title = 'Title is required.';
+    if (!form.title.trim()) local.title = 'តម្រូវឱ្យបញ្ចូលចំណងជើង។';
     if (Object.keys(local).length) {
       setErrors(local);
       return;
@@ -56,12 +56,12 @@ function NoteFormModal({ onClose, note, subjects, onSaved }) {
       };
       if (note) await notesApi.update(note.id, payload);
       else await notesApi.create(payload);
-      toast.success(note ? 'Note updated.' : 'Note created.');
+      toast.success(note ? 'បានកែប្រែកំណត់ចំណាំ។' : 'បានបង្កើតកំណត់ចំណាំ។');
       onSaved();
       onClose();
     } catch (error) {
       if (error.errors && Object.keys(error.errors).length) setErrors(error.errors);
-      toast.error(error.message || 'Could not save the note.');
+      toast.error(error.message || 'មិនអាចរក្សាទុកកំណត់ចំណាំបានទេ។');
     } finally {
       setBusy(false);
     }
@@ -71,35 +71,35 @@ function NoteFormModal({ onClose, note, subjects, onSaved }) {
     <Modal
       open
       onClose={onClose}
-      title={note ? 'Edit note' : 'New note'}
-      subtitle="Personal notes for a subject or general study remarks, with tags and attachments."
+      title={note ? 'កែសម្រួលកំណត់ចំណាំ' : 'កំណត់ចំណាំថ្មី'}
+      subtitle="កំណត់ចំណាំផ្ទាល់ខ្លួនសម្រាប់មុខវិជ្ជា ឬការសិក្សាទូទៅ ជាមួយស្លាក និងឯកសារភ្ជាប់។"
       icon={StickyNote}
       busy={busy}
       size="lg"
       footer={
         <>
-          <Button variant="ghost" onClick={onClose} disabled={busy}>Cancel</Button>
-          <Button type="submit" form="note-form" loading={busy}>{note ? 'Save changes' : 'Create note'}</Button>
+          <Button variant="ghost" onClick={onClose} disabled={busy}>បោះបង់</Button>
+          <Button type="submit" form="note-form" loading={busy}>{note ? 'រក្សាទុកការផ្លាស់ប្តូរ' : 'បង្កើតកំណត់ចំណាំ'}</Button>
         </>
       }
     >
       <form id="note-form" onSubmit={submit} className="grid gap-4 sm:grid-cols-2" noValidate>
-        <Field label="Title" htmlFor="nt-title" error={errors.title} required className="sm:col-span-2">
-          <Input id="nt-title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} error={errors.title} placeholder="e.g. Big-O cheatsheet" />
+        <Field label="ចំណងជើង" htmlFor="nt-title" error={errors.title} required className="sm:col-span-2">
+          <Input id="nt-title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} error={errors.title} placeholder="ឧ. សង្ខេបរូបមន្ត Big-O" />
         </Field>
-        <Field label="Subject" htmlFor="nt-subject" error={errors.subject_id}>
+        <Field label="មុខវិជ្ជា" htmlFor="nt-subject" error={errors.subject_id}>
           <Select id="nt-subject" value={form.subject_id} onChange={(e) => setForm({ ...form, subject_id: e.target.value })}>
-            <option value="">General</option>
+            <option value="">ទូទៅ</option>
             {subjects.map((s) => (
               <option key={s.id} value={s.id}>{s.code} — {s.name}</option>
             ))}
           </Select>
         </Field>
-        <Field label="Tags" htmlFor="nt-tags" error={errors.tags} hint="Comma separated, e.g. exam, formulas">
+        <Field label="ស្លាក (Tags)" htmlFor="nt-tags" error={errors.tags} hint="បំបែកដោយក្បៀស ឧ. ប្រឡង, រូបមន្ត">
           <Input id="nt-tags" value={form.tags} onChange={(e) => setForm({ ...form, tags: e.target.value })} />
         </Field>
-        <Field label="Content" htmlFor="nt-content" error={errors.content} className="sm:col-span-2">
-          <Textarea id="nt-content" rows={8} value={form.content} onChange={(e) => setForm({ ...form, content: e.target.value })} placeholder="Write your notes…" />
+        <Field label="ខ្លឹមសារ" htmlFor="nt-content" error={errors.content} className="sm:col-span-2">
+          <Textarea id="nt-content" rows={8} value={form.content} onChange={(e) => setForm({ ...form, content: e.target.value })} placeholder="សរសេរកំណត់ចំណាំរបស់អ្នក…" />
         </Field>
         <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-300 sm:col-span-2">
           <input
@@ -108,7 +108,7 @@ function NoteFormModal({ onClose, note, subjects, onSaved }) {
             onChange={(e) => setForm({ ...form, pinned: e.target.checked })}
             className="h-4 w-4 rounded border-white/20 bg-night-900 accent-violet-500"
           />
-          Pin this note to the top
+          ខ្ទាស់កំណត់ចំណាំនេះនៅខាងលើ
         </label>
       </form>
     </Modal>
@@ -129,10 +129,10 @@ function NoteDetailModal({ noteId, onClose, onChanged, onEdit }) {
   const togglePin = async () => {
     try {
       await notesApi.update(note.id, { pinned: !note.pinned });
-      toast.success(note.pinned ? 'Note unpinned.' : 'Note pinned.');
+      toast.success(note.pinned ? 'បានដកខ្ទាស់កំណត់ចំណាំ។' : 'បានខ្ទាស់កំណត់ចំណាំ។');
       refresh();
     } catch (error) {
-      toast.error(error.message || 'Could not update the note.');
+      toast.error(error.message || 'មិនអាចកែប្រែកំណត់ចំណាំបានទេ។');
     }
   };
 
@@ -140,24 +140,24 @@ function NoteDetailModal({ noteId, onClose, onChanged, onEdit }) {
     <Modal
       open
       onClose={onClose}
-      title={note ? note.title : 'Note'}
-      subtitle={note ? `${note.subject_code ? `${note.subject_code} · ` : ''}Updated ${relativeTime(note.updated_at)}` : 'Loading…'}
+      title={note ? note.title : 'កំណត់ចំណាំ'}
+      subtitle={note ? `${note.subject_code ? `${note.subject_code} · ` : ''}បានធ្វើបច្ចុប្បន្នភាព ${relativeTime(note.updated_at)}` : 'កំពុងផ្ទុក…'}
       icon={StickyNote}
       size="lg"
       footer={
         note ? (
           <>
-            <Button variant="ghost" onClick={onClose}>Close</Button>
+            <Button variant="ghost" onClick={onClose}>បិទ</Button>
             <Button variant="secondary" icon={note.pinned ? PinOff : Pin} onClick={togglePin}>
-              {note.pinned ? 'Unpin' : 'Pin'}
+              {note.pinned ? 'ដកខ្ទាស់' : 'ខ្ទាស់'}
             </Button>
-            <Button variant="secondary" icon={Pencil} onClick={() => onEdit(note)}>Edit</Button>
+            <Button variant="secondary" icon={Pencil} onClick={() => onEdit(note)}>កែសម្រួល</Button>
           </>
         ) : null
       }
     >
       {detail.loading && !note ? (
-        <LoadingState label="Loading note…" />
+        <LoadingState label="កំពុងផ្ទុកកំណត់ចំណាំ…" />
       ) : detail.error ? (
         <ErrorState error={detail.error} onRetry={detail.reload} />
       ) : note ? (
@@ -165,8 +165,8 @@ function NoteDetailModal({ noteId, onClose, onChanged, onEdit }) {
           <div className="flex flex-wrap items-center gap-2">
             {note.subject_code ? (
               <Badge color="violet"><BookOpen className="h-3 w-3" /> {note.subject_code} · {note.subject_name}</Badge>
-            ) : <Badge color="slate">General</Badge>}
-            {note.pinned ? <Badge color="amber"><Pin className="h-3 w-3" /> Pinned</Badge> : null}
+            ) : <Badge color="slate">ទូទៅ</Badge>}
+            {note.pinned ? <Badge color="amber"><Pin className="h-3 w-3" /> បានខ្ទាស់</Badge> : null}
             {(note.tags || '').split(',').map((tag) => tag.trim()).filter(Boolean).map((tag) => (
               <Badge key={tag} color="cyan"><Tag className="h-3 w-3" /> {tag}</Badge>
             ))}
@@ -177,15 +177,15 @@ function NoteDetailModal({ noteId, onClose, onChanged, onEdit }) {
               {note.content}
             </div>
           ) : (
-            <p className="text-sm text-slate-500">This note has no content yet.</p>
+            <p className="text-sm text-slate-500">កំណត់ចំណាំនេះមិនទាន់មានខ្លឹមសារទេ។</p>
           )}
 
           <p className="text-[11px] text-slate-500">
-            Created {formatDate(note.created_at)} · Updated {formatDate(note.updated_at)}
+            បង្កើតនៅ {formatDate(note.created_at)} · កែប្រែនៅ {formatDate(note.updated_at)}
           </p>
 
           <div className="border-t border-white/8 pt-4">
-            <p className="mb-2 text-xs font-medium text-slate-300">Attachments</p>
+            <p className="mb-2 text-xs font-medium text-slate-300">ឯកសារភ្ជាប់</p>
             <AttachmentsPanel
               entityType="note"
               entityId={note.id}
@@ -224,32 +224,32 @@ export default function Notes() {
     event.stopPropagation();
     try {
       await notesApi.update(note.id, { pinned: !note.pinned });
-      toast.success(note.pinned ? 'Note unpinned.' : 'Note pinned.');
+      toast.success(note.pinned ? 'បានដកខ្ទាស់កំណត់ចំណាំ។' : 'បានខ្ទាស់កំណត់ចំណាំ។');
       refresh();
     } catch (error) {
-      toast.error(error.message || 'Could not update the note.');
+      toast.error(error.message || 'មិនអាចកែប្រែកំណត់ចំណាំបានទេ។');
     }
   };
 
   const remove = async (note, event) => {
     event.stopPropagation();
-    if (!window.confirm(`Delete note "${note.title}"? Attachments are removed too.`)) return;
+    if (!window.confirm(`លុបកំណត់ចំណាំ "${note.title}" មែនទេ? ឯកសារភ្ជាប់ក៏នឹងត្រូវលុបផងដែរ។`)) return;
     try {
       await notesApi.remove(note.id);
-      toast.success('Note deleted.');
+      toast.success('បានលុបកំណត់ចំណាំ។');
       refresh();
     } catch (error) {
-      toast.error(error.message || 'Could not delete the note.');
+      toast.error(error.message || 'មិនអាចលុបកំណត់ចំណាំបានទេ។');
     }
   };
 
   return (
     <div>
       <PageHeader
-        title="Notes"
-        subtitle="Personal study notes with subject links, tags, pinning and attachments."
+        title="កំណត់ចំណាំ"
+        subtitle="កំណត់ចំណាំការសិក្សាផ្ទាល់ខ្លួនជាមួយតំណភ្ជាប់មុខវិជ្ជា ស្លាក ការខ្ទាស់ និងឯកសារភ្ជាប់។"
         icon={StickyNote}
-        actions={<Button icon={Plus} onClick={() => setModal({ note: null })}>New note</Button>}
+        actions={<Button icon={Plus} onClick={() => setModal({ note: null })}>កំណត់ចំណាំថ្មី</Button>}
       />
 
       <Card className="mb-5 flex flex-col gap-3 p-3 sm:flex-row sm:items-center">
@@ -257,38 +257,38 @@ export default function Notes() {
           <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
           <Input
             className="py-2 pl-8 text-sm"
-            placeholder="Search titles, content or tags…"
+            placeholder="ស្វែងរកចំណងជើង ខ្លឹមសារ ឬស្លាក…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
         <div className="flex items-center gap-2">
-          <Select className="w-auto py-2 text-xs" value={subjectFilter} onChange={(e) => setSubjectFilter(e.target.value)} aria-label="Subject filter">
-            <option value="">All subjects</option>
+          <Select className="w-auto py-2 text-xs" value={subjectFilter} onChange={(e) => setSubjectFilter(e.target.value)} aria-label="តម្រងមុខវិជ្ជា">
+            <option value="">គ្រប់មុខវិជ្ជា</option>
             {subjects.map((s) => (
               <option key={s.id} value={s.id}>{s.code} — {s.name}</option>
             ))}
           </Select>
-          <span className="text-xs text-slate-400">{notes.length} note{notes.length === 1 ? '' : 's'}</span>
+          <span className="text-xs text-slate-400">{notes.length} កំណត់ចំណាំ</span>
         </div>
       </Card>
 
       {listState.loading && !listState.data ? (
-        <LoadingState label="Loading notes…" />
+        <LoadingState label="កំពុងផ្ទុកកំណត់ចំណាំ…" />
       ) : listState.error ? (
         <ErrorState error={listState.error} onRetry={listState.reload} />
       ) : notes.length === 0 ? (
         <EmptyState
           icon={StickyNote}
-          title={search || subjectFilter ? 'No notes match your search' : 'No notes yet'}
-          description={search || subjectFilter ? 'Try a different search or clear the subject filter.' : 'Write your first note — formulas, summaries, reminders for a subject.'}
+          title={search || subjectFilter ? 'គ្មានកំណត់ចំណាំត្រូវនឹងការស្វែងរករបស់អ្នកទេ' : 'មិនទាន់មានកំណត់ចំណាំនៅឡើយទេ'}
+          description={search || subjectFilter ? 'សាកល្បងស្វែងរកផ្សេង ឬសម្អាតតម្រងមុខវិជ្ជា។' : 'សរសេរកំណត់ចំណាំដំបូងរបស់អ្នក — រូបមន្ត សង្ខេប ឬការរំលឹកសម្រាប់មុខវិជ្ជា។'}
           action={
             search || subjectFilter ? (
               <Button size="sm" variant="secondary" onClick={() => { setSearch(''); setSubjectFilter(''); }}>
-                Clear filters
+                សម្អាតតម្រង
               </Button>
             ) : (
-              <Button icon={Plus} onClick={() => setModal({ note: null })}>New note</Button>
+              <Button icon={Plus} onClick={() => setModal({ note: null })}>កំណត់ចំណាំថ្មី</Button>
             )
           }
         />
@@ -305,7 +305,7 @@ export default function Notes() {
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    {note.pinned ? <Badge color="amber"><Pin className="h-3 w-3" /> Pinned</Badge> : null}
+                    {note.pinned ? <Badge color="amber"><Pin className="h-3 w-3" /> បានខ្ទាស់</Badge> : null}
                     {note.subject_code ? <Badge color="violet">{note.subject_code}</Badge> : null}
                   </div>
                   <h3 className="mt-2 truncate text-sm font-semibold text-slate-100">{note.title}</h3>
@@ -315,7 +315,7 @@ export default function Notes() {
                     type="button"
                     onClick={(event) => togglePin(note, event)}
                     className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-amber-200"
-                    title={note.pinned ? 'Unpin note' : 'Pin note'}
+                    title={note.pinned ? 'ដកខ្ទាស់កំណត់ចំណាំ' : 'ខ្ទាស់កំណត់ចំណាំ'}
                   >
                     {note.pinned ? <PinOff className="h-3.5 w-3.5" /> : <Pin className="h-3.5 w-3.5" />}
                   </button>
@@ -323,7 +323,7 @@ export default function Notes() {
                     type="button"
                     onClick={(event) => { event.stopPropagation(); setModal({ note }); }}
                     className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white"
-                    title="Edit note"
+                    title="កែសម្រួលកំណត់ចំណាំ"
                   >
                     <Pencil className="h-3.5 w-3.5" />
                   </button>
@@ -331,7 +331,7 @@ export default function Notes() {
                     type="button"
                     onClick={(event) => remove(note, event)}
                     className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-500/20 hover:text-rose-200"
-                    title="Delete note"
+                    title="លុបកំណត់ចំណាំ"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -341,7 +341,7 @@ export default function Notes() {
               {note.content ? (
                 <p className="mt-2 line-clamp-4 whitespace-pre-wrap text-xs leading-relaxed text-slate-400">{note.content}</p>
               ) : (
-                <p className="mt-2 text-xs italic text-slate-600">No content</p>
+                <p className="mt-2 text-xs italic text-slate-600">គ្មានខ្លឹមសារ</p>
               )}
 
               <div className="mt-3 flex flex-wrap gap-1">
@@ -351,7 +351,7 @@ export default function Notes() {
               </div>
 
               <div className="mt-3 flex items-center justify-between border-t border-white/6 pt-2.5 text-[11px] text-slate-500">
-                <span>Updated {relativeTime(note.updated_at)}</span>
+                <span>បានកែប្រែ {relativeTime(note.updated_at)}</span>
                 <span className="inline-flex items-center gap-1">
                   {note.attachment_count > 0 ? <><Paperclip className="h-3 w-3" /> {note.attachment_count}</> : null}
                 </span>

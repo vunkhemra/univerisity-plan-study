@@ -364,9 +364,9 @@ foreach ($enrollPlan as [$yn, $sn, $enrollDays, $amount, $notes]) {
     ]);
 }
 $txPlan = [
-    ['1-1', 28000.00, -375, 'Bangkok Bank', 'BBK-2024-000181', 'https://www.bangkokbank.com/en/business-banking/demo-receipt-000181', 'verified', -374, null],
+    ['1-1', 28000.00, -375, 'ABA Bank', 'BBK-2024-000181', 'https://www.bangkokbank.com/en/business-banking/demo-receipt-000181', 'verified', -374, null],
     ['1-2', 28000.00, -225, 'Kasikorn Bank', 'KB-2024-000742', 'https://www.kasikornbank.com/en/demo-receipt-000742', 'verified', -224, null],
-    ['2-1', 30000.00, -75, 'Bangkok Bank', 'BBK-2025-001305', 'https://www.bangkokbank.com/en/business-banking/demo-receipt-001305', 'verified', -74, null],
+    ['2-1', 30000.00, -75, 'ABA Bank', 'BBK-2025-001305', 'https://www.bangkokbank.com/en/business-banking/demo-receipt-001305', 'verified', -74, null],
     ['2-2', 15000.00, -3, 'Krungthai Bank', 'KTB-2026-000244', 'https://www.krungthai.com/en/demo-receipt-000244', 'verified', -2, 'First installment, verified against the bank statement.'],
     ['2-2', 15000.00, -1, 'Kasikorn Bank', 'KB-2026-000918', 'https://www.kasikornbank.com/en/demo-receipt-000918', 'pending', null, 'Second installment submitted, waiting for manual review.'],
 ];

@@ -65,7 +65,7 @@ async function request(method, path, { body, query, isForm = false } = {}) {
   try {
     response = await fetch(buildUrl(path, query), options);
   } catch {
-    throw new ApiError('Could not reach the University Hub API. Is the PHP server running on port 8001?', 0);
+    throw new ApiError('មិនអាចភ្ជាប់ទៅកាន់ University Hub API បានទេ។ តើម៉ាស៊ីនបម្រើ PHP កំពុងដំណើរការនៅលើច្រក 8001 ឬទេ?', 0);
   }
 
   let payload = null;
@@ -79,7 +79,7 @@ async function request(method, path, { body, query, isForm = false } = {}) {
   if (!response.ok || !payload || payload.success === false) {
     const message =
       (payload && payload.message) ||
-      `Request failed with status ${response.status}.`;
+      `សំណើបានបរាជ័យជាមួយកូដស្ថានភាព ${response.status}។`;
     throw new ApiError(message, response.status, payload && payload.errors);
   }
 

@@ -69,7 +69,7 @@ export function ToastProvider({ children }) {
                 type="button"
                 onClick={() => dismiss(toast.id)}
                 className="rounded p-0.5 opacity-60 transition hover:opacity-100"
-                aria-label="Dismiss notification"
+                aria-label="បិទការជូនដំណឹង"
               >
                 <X className="h-4 w-4" />
               </button>

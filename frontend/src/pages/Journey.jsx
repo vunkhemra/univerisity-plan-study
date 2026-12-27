@@ -68,12 +68,12 @@ function YearEditModal({ onClose, year, onSaved }) {
         end_date: form.end_date || null,
         description: form.description.trim() || null,
       });
-      toast.success(`Year ${year.year_number} updated.`);
+      toast.success(`បានកែប្រែឆ្នាំទី ${year.year_number}។`);
       onSaved();
       onClose();
     } catch (error) {
       if (error.errors && Object.keys(error.errors).length) setErrors(error.errors);
-      toast.error(error.message || 'Could not update the academic year.');
+      toast.error(error.message || 'មិនអាចកែប្រែឆ្នាំសិក្សាបានទេ។');
     } finally {
       setBusy(false);
     }
@@ -83,28 +83,28 @@ function YearEditModal({ onClose, year, onSaved }) {
     <Modal
       open
       onClose={onClose}
-      title={`Edit Year ${year.year_number}`}
-      subtitle="Rename the year, adjust its dates or update the description."
+      title={`កែសម្រួលឆ្នាំទី ${year.year_number}`}
+      subtitle="ប្តូរឈ្មោះឆ្នាំ កែសម្រួលកាលបរិច្ឆេទ ឬធ្វើបច្ចុប្បន្នភាពការពិពណ៌នា។"
       icon={Pencil}
       busy={busy}
       footer={
         <>
-          <Button variant="ghost" onClick={onClose} disabled={busy}>Cancel</Button>
-          <Button type="submit" form="year-edit-form" loading={busy}>Save changes</Button>
+          <Button variant="ghost" onClick={onClose} disabled={busy}>បោះបង់</Button>
+          <Button type="submit" form="year-edit-form" loading={busy}>រក្សាទុកការផ្លាស់ប្តូរ</Button>
         </>
       }
     >
       <form id="year-edit-form" onSubmit={submit} className="grid gap-4 sm:grid-cols-2" noValidate>
-        <Field label="Title" htmlFor="ye-title" error={errors.title} required className="sm:col-span-2">
+        <Field label="ចំណងជើង" htmlFor="ye-title" error={errors.title} required className="sm:col-span-2">
           <Input id="ye-title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} error={errors.title} />
         </Field>
-        <Field label="Start date" htmlFor="ye-start" error={errors.start_date}>
+        <Field label="ថ្ងៃចាប់ផ្តើម" htmlFor="ye-start" error={errors.start_date}>
           <Input id="ye-start" type="date" value={form.start_date || ''} onChange={(e) => setForm({ ...form, start_date: e.target.value })} />
         </Field>
-        <Field label="End date" htmlFor="ye-end" error={errors.end_date}>
+        <Field label="ថ្ងៃបញ្ចប់" htmlFor="ye-end" error={errors.end_date}>
           <Input id="ye-end" type="date" value={form.end_date || ''} onChange={(e) => setForm({ ...form, end_date: e.target.value })} error={errors.end_date} />
         </Field>
-        <Field label="Description" htmlFor="ye-desc" error={errors.description} className="sm:col-span-2">
+        <Field label="ការពិពណ៌នា" htmlFor="ye-desc" error={errors.description} className="sm:col-span-2">
           <Textarea id="ye-desc" rows={3} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
         </Field>
       </form>
@@ -132,12 +132,12 @@ function SemesterEditModal({ onClose, semester, onSaved }) {
         start_date: form.start_date || null,
         end_date: form.end_date || null,
       });
-      toast.success('Semester updated.');
+      toast.success('បានកែប្រែឆមាស។');
       onSaved();
       onClose();
     } catch (error) {
       if (error.errors && Object.keys(error.errors).length) setErrors(error.errors);
-      toast.error(error.message || 'Could not update the semester.');
+      toast.error(error.message || 'មិនអាចកែប្រែឆមាសបានទេ។');
     } finally {
       setBusy(false);
     }
@@ -147,25 +147,25 @@ function SemesterEditModal({ onClose, semester, onSaved }) {
     <Modal
       open
       onClose={onClose}
-      title={`Edit ${semester.title}`}
-      subtitle="Semester title and dates."
+      title={`កែសម្រួល ${semester.title}`}
+      subtitle="ចំណងជើង និងកាលបរិច្ឆេទឆមាស។"
       icon={Pencil}
       busy={busy}
       footer={
         <>
-          <Button variant="ghost" onClick={onClose} disabled={busy}>Cancel</Button>
-          <Button type="submit" form="sem-edit-form" loading={busy}>Save changes</Button>
+          <Button variant="ghost" onClick={onClose} disabled={busy}>បោះបង់</Button>
+          <Button type="submit" form="sem-edit-form" loading={busy}>រក្សាទុកការផ្លាស់ប្តូរ</Button>
         </>
       }
     >
       <form id="sem-edit-form" onSubmit={submit} className="grid gap-4 sm:grid-cols-2" noValidate>
-        <Field label="Title" htmlFor="se-title" error={errors.title} required className="sm:col-span-2">
+        <Field label="ចំណងជើង" htmlFor="se-title" error={errors.title} required className="sm:col-span-2">
           <Input id="se-title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} error={errors.title} />
         </Field>
-        <Field label="Start date" htmlFor="se-start" error={errors.start_date}>
+        <Field label="ថ្ងៃចាប់ផ្តើម" htmlFor="se-start" error={errors.start_date}>
           <Input id="se-start" type="date" value={form.start_date || ''} onChange={(e) => setForm({ ...form, start_date: e.target.value })} />
         </Field>
-        <Field label="End date" htmlFor="se-end" error={errors.end_date}>
+        <Field label="ថ្ងៃបញ្ចប់" htmlFor="se-end" error={errors.end_date}>
           <Input id="se-end" type="date" value={form.end_date || ''} onChange={(e) => setForm({ ...form, end_date: e.target.value })} error={errors.end_date} />
         </Field>
       </form>
@@ -188,7 +188,7 @@ function AchievementModal({ onClose, year, achievement, onSaved }) {
   const submit = async (event) => {
     event.preventDefault();
     if (!form.title.trim()) {
-      setErrors({ title: 'Title is required.' });
+      setErrors({ title: 'តម្រូវឱ្យបញ្ចូលចំណងជើង។' });
       return;
     }
     setErrors({});
@@ -204,12 +204,12 @@ function AchievementModal({ onClose, year, achievement, onSaved }) {
       };
       if (achievement) await achievementsApi.update(achievement.id, payload);
       else await achievementsApi.create(payload);
-      toast.success(achievement ? 'Achievement updated.' : 'Achievement added.');
+      toast.success(achievement ? 'បានកែប្រែសមិទ្ធផល។' : 'បានបន្ថែមសមិទ្ធផល។');
       onSaved();
       onClose();
     } catch (error) {
       if (error.errors && Object.keys(error.errors).length) setErrors(error.errors);
-      toast.error(error.message || 'Could not save the achievement.');
+      toast.error(error.message || 'មិនអាចរក្សាទុកសមិទ្ធផលបានទេ។');
     } finally {
       setBusy(false);
     }
@@ -219,40 +219,40 @@ function AchievementModal({ onClose, year, achievement, onSaved }) {
     <Modal
       open
       onClose={onClose}
-      title={achievement ? 'Edit achievement' : 'Add achievement'}
-      subtitle={`Stored under Year ${year.year_number} in your academic journey.`}
+      title={achievement ? 'កែសម្រួលសមិទ្ធផល' : 'បន្ថែមសមិទ្ធផល'}
+      subtitle={`រក្សាទុកក្រោមឆ្នាំទី ${year.year_number} ក្នុងដំណើរសិក្សារបស់អ្នក។`}
       icon={Award}
       busy={busy}
       footer={
         <>
-          <Button variant="ghost" onClick={onClose} disabled={busy}>Cancel</Button>
-          <Button type="submit" form="achievement-form" loading={busy}>{achievement ? 'Save changes' : 'Add achievement'}</Button>
+          <Button variant="ghost" onClick={onClose} disabled={busy}>បោះបង់</Button>
+          <Button type="submit" form="achievement-form" loading={busy}>{achievement ? 'រក្សាទុកការផ្លាស់ប្តូរ' : 'បន្ថែមសមិទ្ធផល'}</Button>
         </>
       }
     >
       <form id="achievement-form" onSubmit={submit} className="grid gap-4 sm:grid-cols-2" noValidate>
-        <Field label="Title" htmlFor="ach-title" error={errors.title} required className="sm:col-span-2">
-          <Input id="ach-title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} error={errors.title} placeholder="e.g. Dean's List — Semester 1" />
+        <Field label="ចំណងជើង" htmlFor="ach-title" error={errors.title} required className="sm:col-span-2">
+          <Input id="ach-title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} error={errors.title} placeholder="ឧ. បញ្ជីកិត្តិយស — ឆមាសទី 1" />
         </Field>
-        <Field label="Category" htmlFor="ach-cat" error={errors.category}>
+        <Field label="ប្រភេទ" htmlFor="ach-cat" error={errors.category}>
           <Select id="ach-cat" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
             {Object.entries(ACHIEVEMENT_CATEGORIES).map(([value, label]) => (
               <option key={value} value={value}>{label}</option>
             ))}
           </Select>
         </Field>
-        <Field label="Achieved date" htmlFor="ach-date" error={errors.achieved_date}>
+        <Field label="ថ្ងៃទទួលបាន" htmlFor="ach-date" error={errors.achieved_date}>
           <Input id="ach-date" type="date" value={form.achieved_date || ''} onChange={(e) => setForm({ ...form, achieved_date: e.target.value })} />
         </Field>
-        <Field label="Semester (optional)" htmlFor="ach-sem" error={errors.semester_id} className="sm:col-span-2">
+        <Field label="ឆមាស (ស្រេចចិត្ត)" htmlFor="ach-sem" error={errors.semester_id} className="sm:col-span-2">
           <Select id="ach-sem" value={form.semester_id} onChange={(e) => setForm({ ...form, semester_id: e.target.value })}>
-            <option value="">Whole year</option>
+            <option value="">ពេញមួយឆ្នាំ</option>
             {(year.semesters || []).map((sem) => (
               <option key={sem.id} value={sem.id}>{sem.title}</option>
             ))}
           </Select>
         </Field>
-        <Field label="Description" htmlFor="ach-desc" error={errors.description} className="sm:col-span-2">
+        <Field label="ការពិពណ៌នា" htmlFor="ach-desc" error={errors.description} className="sm:col-span-2">
           <Textarea id="ach-desc" rows={3} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
         </Field>
       </form>
@@ -286,14 +286,14 @@ export default function Journey() {
   };
 
   const activateYear = async (year) => {
-    if (!window.confirm(`Make Year ${year.year_number} the current academic year? Earlier active years become completed.`)) return;
+    if (!window.confirm(`កំណត់ឆ្នាំទី ${year.year_number} ជាឆ្នាំសិក្សាបច្ចុប្បន្នមែនទេ? ឆ្នាំដែលកំពុងសិក្សាមុននេះនឹងប្តូរទៅជាបានបញ្ចប់។`)) return;
     setBusyAction(`activate-${year.id}`);
     try {
       await academicYearsApi.activate(year.id);
-      toast.success(`Year ${year.year_number} is now active.`);
+      toast.success(`ឆ្នាំទី ${year.year_number} ឥឡូវនេះកំពុងសិក្សា។`);
       refresh();
     } catch (err) {
-      toast.error(err.message || 'Could not activate the year.');
+      toast.error(err.message || 'មិនអាចដំណើរការឆ្នាំសិក្សាបានទេ។');
     } finally {
       setBusyAction(null);
     }
@@ -303,10 +303,10 @@ export default function Journey() {
     setBusyAction(`sem-${semester.id}`);
     try {
       await academicYearsApi.setSemesterStatus(semester.id, 'active');
-      toast.success(`${semester.title} is now the active semester.`);
+      toast.success(`${semester.title} ឥឡូវនេះជាឆមាសកំពុងសិក្សា។`);
       refresh();
     } catch (err) {
-      toast.error(err.message || 'Could not update the semester status.');
+      toast.error(err.message || 'មិនអាចកែប្រែស្ថានភាពឆមាសបានទេ។');
     } finally {
       setBusyAction(null);
     }
@@ -316,23 +316,23 @@ export default function Journey() {
     setBusyAction(`sem-${semester.id}`);
     try {
       await academicYearsApi.setSemesterStatus(semester.id, 'completed');
-      toast.success(`${semester.title} marked as completed.`);
+      toast.success(`បានសម្គាល់ ${semester.title} ថាបានបញ្ចប់។`);
       refresh();
     } catch (err) {
-      toast.error(err.message || 'Could not update the semester status.');
+      toast.error(err.message || 'មិនអាចកែប្រែស្ថានភាពឆមាសបានទេ។');
     } finally {
       setBusyAction(null);
     }
   };
 
   const removeAchievement = async (achievement) => {
-    if (!window.confirm(`Delete achievement "${achievement.title}"?`)) return;
+    if (!window.confirm(`លុបសមិទ្ធផល "${achievement.title}" មែនទេ?`)) return;
     try {
       await achievementsApi.remove(achievement.id);
-      toast.success('Achievement deleted.');
+      toast.success('បានលុបសមិទ្ធផល។');
       refresh();
     } catch (err) {
-      toast.error(err.message || 'Could not delete the achievement.');
+      toast.error(err.message || 'មិនអាចលុបសមិទ្ធផលបានទេ។');
     }
   };
 
@@ -342,19 +342,19 @@ export default function Journey() {
 
   const timeline = useMemo(() => list.slice().sort((a, b) => a.year_number - b.year_number), [list]);
 
-  if (loading && !years) return <LoadingState label="Loading your academic journey…" />;
+  if (loading && !years) return <LoadingState label="កំពុងផ្ទុកដំណើរសិក្សារបស់អ្នក…" />;
   if (error && !years) return <ErrorState error={error} onRetry={reload} />;
 
   return (
     <div>
       <PageHeader
-        title="Academic Journey"
-        subtitle="Your full timeline from Year 1 to Year 4 — semesters, subjects, grades, projects and achievements. Progress manually whenever a new year or semester starts."
+        title="ដំណើរសិក្សា"
+        subtitle="ពេលវេលាសិក្សាទាំងមូលរបស់អ្នកពីឆ្នាំទី 1 ដល់ឆ្នាំទី 4 — ឆមាស មុខវិជ្ជា ពិន្ទុ គម្រោង និងសមិទ្ធផល។"
         icon={GraduationCap}
       />
 
       {timeline.length === 0 ? (
-        <EmptyState icon={CalendarRange} title="No academic years yet" description="Academic years are created when the database is seeded." />
+        <EmptyState icon={CalendarRange} title="មិនទាន់មានឆ្នាំសិក្សានៅឡើយទេ" description="ឆ្នាំសិក្សាត្រូវបានបង្កើតនៅពេល seed មូលដ្ឋានទិន្នន័យ។" />
       ) : (
         <div className="space-y-4">
           {timeline.map((year) => {
@@ -375,14 +375,14 @@ export default function Journey() {
                     </span>
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-violet-300/80">Year {year.year_number}</p>
+                        <p className="text-[11px] font-semibold tracking-wide text-violet-300/80">ឆ្នាំទី {year.year_number}</p>
                         <YearStatusBadge status={year.status} />
                       </div>
                       <h2 className="mt-1 text-lg font-semibold text-white">{year.title}</h2>
                       <p className="mt-1 text-xs text-slate-400">
                         {year.start_date ? formatDate(year.start_date) : '—'} → {year.end_date ? formatDate(year.end_date) : '—'}
                         {' · '}
-                        {year.total_credits} credits · {year.achievement_count} achievements
+                        {year.total_credits} ក្រេឌីត · {year.achievement_count} សមិទ្ធផល
                       </p>
                     </div>
                   </button>
@@ -390,7 +390,7 @@ export default function Journey() {
                   <div className="flex flex-wrap items-center gap-2 lg:justify-end">
                     <div className="mr-2 hidden min-w-[130px] sm:block">
                       <div className="flex items-center justify-between text-[11px] text-slate-400">
-                        <span>Average</span>
+                        <span>មធ្យមភាគ</span>
                         <span className="font-medium text-slate-200">{avg !== null ? `${avg.toFixed(1)}%` : '—'}</span>
                       </div>
                       <div className="mt-1">
@@ -405,13 +405,13 @@ export default function Journey() {
                         loading={busyAction === `activate-${year.id}`}
                         onClick={() => activateYear(year)}
                       >
-                        Make current
+                        កំណត់ជាបច្ចុប្បន្ន
                       </Button>
                     ) : (
-                      <Badge color="violet" dot>Current year</Badge>
+                      <Badge color="violet" dot>ឆ្នាំបច្ចុប្បន្ន</Badge>
                     )}
                     <Button size="sm" variant="ghost" icon={Pencil} onClick={() => setYearEditTarget(year)}>
-                      Edit
+                      កែ
                     </Button>
                   </div>
                 </div>
@@ -424,16 +424,16 @@ export default function Journey() {
                       <div key={sem.id} className="rounded-xl border border-white/8 bg-night-900/40 p-3">
                         <div className="flex items-start justify-between gap-2">
                           <div>
-                            <p className="text-sm font-medium text-slate-100">
-                              {sem.title}
+                            <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-slate-100">
+                              <span>{sem.title}</span>
                               <YearStatusBadge status={sem.status} />
                             </p>
                             <p className="mt-1 text-[11px] text-slate-400">
                               {sem.start_date ? formatDate(sem.start_date) : '—'} → {sem.end_date ? formatDate(sem.end_date) : '—'}
                             </p>
                             <p className="mt-1 text-[11px] text-slate-500">
-                              {sem.subject_count} subjects · {sem.credits} credits · {sem.graded_count} graded
-                              {semAvg !== null ? ` · avg ${semAvg.toFixed(1)}%` : ''}
+                              {sem.subject_count} មុខវិជ្ជា · {sem.credits} ក្រេឌីត · បានដាក់ពិន្ទុ {sem.graded_count}
+                              {semAvg !== null ? ` · មធ្យម ${semAvg.toFixed(1)}%` : ''}
                             </p>
                           </div>
                           <div className="flex flex-col items-end gap-1.5">
@@ -441,7 +441,7 @@ export default function Journey() {
                               type="button"
                               onClick={() => setSemesterEditTarget(sem)}
                               className="rounded-lg p-1.5 text-slate-400 transition hover:bg-white/10 hover:text-white"
-                              title="Edit semester"
+                              title="កែសម្រួលឆមាស"
                             >
                               <Pencil className="h-3.5 w-3.5" />
                             </button>
@@ -452,7 +452,7 @@ export default function Journey() {
                                 onClick={() => activateSemester(sem)}
                                 className="rounded-lg border border-sky-400/25 bg-sky-500/10 px-2 py-1 text-[11px] text-sky-200 hover:bg-sky-500/20 disabled:opacity-50"
                               >
-                                Set active
+                                កំណត់កំពុងសិក្សា
                               </button>
                             ) : (
                               <button
@@ -461,7 +461,7 @@ export default function Journey() {
                                 onClick={() => markSemesterCompleted(sem)}
                                 className="rounded-lg border border-emerald-400/25 bg-emerald-500/10 px-2 py-1 text-[11px] text-emerald-200 hover:bg-emerald-500/20 disabled:opacity-50"
                               >
-                                Mark completed
+                                សម្គាល់ថាបានបញ្ចប់
                               </button>
                             )}
                           </div>
@@ -475,7 +475,7 @@ export default function Journey() {
                 {isSelected ? (
                   <div className="animate-fade-in border-t border-white/8 p-4 sm:p-5">
                     {detail.loading && !selectedYearDetail ? (
-                      <LoadingState label="Loading year details…" />
+                      <LoadingState label="កំពុងផ្ទុកព័ត៌មានលម្អិតឆ្នាំសិក្សា…" />
                     ) : detail.error ? (
                       <ErrorState error={detail.error} onRetry={detail.reload} />
                     ) : selectedYearDetail ? (
@@ -483,9 +483,9 @@ export default function Journey() {
                         <div className="space-y-5">
                           {/* Subjects */}
                           <div>
-                            <CardHeader title="Subjects" subtitle={`${detailSubjects.length} subjects · ${selectedYearDetail.total_credits} credits`} icon={BookOpen} />
+                            <CardHeader title="មុខវិជ្ជា" subtitle={`${detailSubjects.length} មុខវិជ្ជា · ${selectedYearDetail.total_credits} ក្រេឌីត`} icon={BookOpen} />
                             {detailSubjects.length === 0 ? (
-                              <p className="mt-3 text-xs text-slate-500">No subjects recorded for this year yet.</p>
+                              <p className="mt-3 text-xs text-slate-500">មិនទាន់មានមុខវិជ្ជាសម្រាប់ឆ្នាំនេះនៅឡើយទេ។</p>
                             ) : (
                               <ul className="mt-3 space-y-2">
                                 {detailSubjects.map((subject) => (
@@ -497,7 +497,7 @@ export default function Journey() {
                                         {subject.name}
                                       </p>
                                       <p className="text-[11px] text-slate-400">
-                                        {subject.teacher_name || 'No teacher'} · Semester {subject.semester_number} · {subject.credits} credits
+                                        {subject.teacher_name || 'គ្មានគ្រូបង្រៀន'} · ឆមាសទី {subject.semester_number} · {subject.credits} ក្រេឌីត
                                       </p>
                                     </div>
                                     <div className="shrink-0 text-right">
@@ -507,7 +507,7 @@ export default function Journey() {
                                           <p className="text-[11px] text-slate-400">{subject.letter_grade || ''}</p>
                                         </>
                                       ) : (
-                                        <Badge color="slate">In progress</Badge>
+                                        <Badge color="slate">កំពុងសិក្សា</Badge>
                                       )}
                                     </div>
                                   </li>
@@ -519,14 +519,14 @@ export default function Journey() {
                           {/* Summary stats */}
                           <div className="grid grid-cols-2 gap-3">
                             <div className="rounded-xl border border-white/8 bg-night-900/40 p-3">
-                              <p className="text-[11px] uppercase tracking-wider text-slate-400">Assignments</p>
+                              <p className="text-[11px] text-slate-400">កិច្ចការសិក្សា</p>
                               <p className="mt-1 text-xl font-semibold text-white">{selectedYearDetail.assignment_count ?? 0}</p>
-                              <p className="text-[11px] text-slate-500">linked to this year's subjects</p>
+                              <p className="text-[11px] text-slate-500">ភ្ជាប់ទៅមុខវិជ្ជាឆ្នាំនេះ</p>
                             </div>
                             <div className="rounded-xl border border-white/8 bg-night-900/40 p-3">
-                              <p className="text-[11px] uppercase tracking-wider text-slate-400">Projects</p>
+                              <p className="text-[11px] text-slate-400">គម្រោង</p>
                               <p className="mt-1 text-xl font-semibold text-white">{selectedYearDetail.project_count ?? 0}</p>
-                              <p className="text-[11px] text-slate-500">linked to this year's subjects</p>
+                              <p className="text-[11px] text-slate-500">ភ្ជាប់ទៅមុខវិជ្ជាឆ្នាំនេះ</p>
                             </div>
                           </div>
                         </div>
@@ -534,22 +534,22 @@ export default function Journey() {
                         {/* Achievements */}
                         <div>
                           <CardHeader
-                            title="Achievements"
-                            subtitle="Awards, scholarships and certifications"
+                            title="សមិទ្ធផល"
+                            subtitle="ពានរង្វាន់ អាហារូបករណ៍ និងវិញ្ញាបនបត្រ"
                             icon={Trophy}
                             action={
                               <Button size="sm" variant="secondary" icon={Plus} onClick={() => setAchievementTarget({ mode: 'add', item: null })}>
-                                Add
+                                បន្ថែម
                               </Button>
                             }
                           />
                           {achievements.length === 0 ? (
                             <EmptyState
                               icon={Award}
-                              title="No achievements yet"
-                              description="Add awards, scholarships or certifications earned during this year."
+                              title="មិនទាន់មានសមិទ្ធផលនៅឡើយទេ"
+                              description="បន្ថែមពានរង្វាន់ អាហារូបករណ៍ ឬវិញ្ញាបនបត្រដែលទទួលបានក្នុងឆ្នាំនេះ។"
                               className="mt-3 py-6"
-                              action={<Button size="sm" icon={Plus} onClick={() => setAchievementTarget({ mode: 'add', item: null })}>Add achievement</Button>}
+                              action={<Button size="sm" icon={Plus} onClick={() => setAchievementTarget({ mode: 'add', item: null })}>បន្ថែមសមិទ្ធផល</Button>}
                             />
                           ) : (
                             <ul className="mt-3 space-y-2">
@@ -567,15 +567,15 @@ export default function Journey() {
                                     </div>
                                     {achievement.description ? <p className="mt-1 text-xs text-slate-400">{achievement.description}</p> : null}
                                     <p className="mt-1 text-[11px] text-slate-500">
-                                      {achievement.achieved_date ? formatDate(achievement.achieved_date) : 'No date'}
-                                      {achievement.semester_id ? ` · Semester ${(selectedYearDetail.semesters || []).find((s) => s.id === achievement.semester_id)?.semester_number ?? ''}` : ''}
+                                      {achievement.achieved_date ? formatDate(achievement.achieved_date) : 'គ្មានកាលបរិច្ឆេទ'}
+                                      {achievement.semester_id ? ` · ឆមាសទី ${(selectedYearDetail.semesters || []).find((s) => s.id === achievement.semester_id)?.semester_number ?? ''}` : ''}
                                     </p>
                                   </div>
                                   <div className="flex shrink-0 items-center gap-1">
-                                    <button type="button" onClick={() => setAchievementTarget({ mode: 'edit', item: achievement })} className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white" title="Edit achievement">
+                                    <button type="button" onClick={() => setAchievementTarget({ mode: 'edit', item: achievement })} className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white" title="កែសម្រួលសមិទ្ធផល">
                                       <Pencil className="h-3.5 w-3.5" />
                                     </button>
-                                    <button type="button" onClick={() => removeAchievement(achievement)} className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-500/20 hover:text-rose-200" title="Delete achievement">
+                                    <button type="button" onClick={() => removeAchievement(achievement)} className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-500/20 hover:text-rose-200" title="លុបសមិទ្ធផល">
                                       <Trash2 className="h-3.5 w-3.5" />
                                     </button>
                                   </div>

@@ -26,6 +26,7 @@ import ProgressBar from '../components/common/ProgressBar.jsx';
 import LoadingState, { ErrorState, EmptyState } from '../components/common/States.jsx';
 import { Field, Input, Select, Textarea } from '../components/common/Form.jsx';
 import {
+  ASSIGNMENT_STATUSES,
   GRADE_TYPES,
   LETTER_GRADES,
   SUBJECT_COLORS,
@@ -51,9 +52,9 @@ function SubjectFormModal({ onClose, subject, semesters, teachers, onSaved }) {
   const submit = async (event) => {
     event.preventDefault();
     const local = {};
-    if (!form.semester_id) local.semester_id = 'Semester is required.';
-    if (!form.code.trim()) local.code = 'Code is required.';
-    if (!form.name.trim()) local.name = 'Name is required.';
+    if (!form.semester_id) local.semester_id = 'តម្រូវឱ្យជ្រើសរើសឆមាស។';
+    if (!form.code.trim()) local.code = 'តម្រូវឱ្យបញ្ចូលកូដមុខវិជ្ជា។';
+    if (!form.name.trim()) local.name = 'តម្រូវឱ្យបញ្ចូលឈ្មោះមុខវិជ្ជា។';
     if (Object.keys(local).length) {
       setErrors(local);
       return;
@@ -74,12 +75,12 @@ function SubjectFormModal({ onClose, subject, semesters, teachers, onSaved }) {
       };
       if (subject) await subjectsApi.update(subject.id, payload);
       else await subjectsApi.create(payload);
-      toast.success(subject ? 'Subject updated.' : 'Subject added.');
+      toast.success(subject ? 'បានកែប្រែមុខវិជ្ជា។' : 'បានបន្ថែមមុខវិជ្ជា។');
       onSaved();
       onClose();
     } catch (error) {
       if (error.errors && Object.keys(error.errors).length) setErrors(error.errors);
-      toast.error(error.message || 'Could not save the subject.');
+      toast.error(error.message || 'មិនអាចរក្សាទុកមុខវិជ្ជាបានទេ។');
     } finally {
       setBusy(false);
     }
@@ -89,55 +90,55 @@ function SubjectFormModal({ onClose, subject, semesters, teachers, onSaved }) {
     <Modal
       open
       onClose={onClose}
-      title={subject ? `Edit ${subject.code}` : 'Add subject'}
-      subtitle="Subjects belong to a semester and optionally have a teacher."
+      title={subject ? `កែសម្រួល ${subject.code}` : 'បន្ថែមមុខវិជ្ជា'}
+      subtitle="មុខវិជ្ជាស្ថិតនៅក្រោមឆមាសមួយ ហើយអាចភ្ជាប់ជាមួយគ្រូបង្រៀនបាន។"
       icon={BookOpen}
       busy={busy}
       size="lg"
       footer={
         <>
-          <Button variant="ghost" onClick={onClose} disabled={busy}>Cancel</Button>
-          <Button type="submit" form="subject-form" loading={busy}>{subject ? 'Save changes' : 'Add subject'}</Button>
+          <Button variant="ghost" onClick={onClose} disabled={busy}>បោះបង់</Button>
+          <Button type="submit" form="subject-form" loading={busy}>{subject ? 'រក្សាទុកការផ្លាស់ប្តូរ' : 'បន្ថែមមុខវិជ្ជា'}</Button>
         </>
       }
     >
       <form id="subject-form" onSubmit={submit} className="grid gap-4 sm:grid-cols-2" noValidate>
-        <Field label="Semester" htmlFor="subj-sem" error={errors.semester_id} required>
+        <Field label="ឆមាស" htmlFor="subj-sem" error={errors.semester_id} required>
           <Select id="subj-sem" value={form.semester_id} onChange={(e) => setForm({ ...form, semester_id: e.target.value })} error={errors.semester_id}>
             {semesters.map((sem) => (
               <option key={sem.id} value={sem.id}>{sem.label}</option>
             ))}
           </Select>
         </Field>
-        <Field label="Teacher (optional)" htmlFor="subj-teacher" error={errors.teacher_id}>
+        <Field label="គ្រូបង្រៀន (ស្រេចចិត្ត)" htmlFor="subj-teacher" error={errors.teacher_id}>
           <Select id="subj-teacher" value={form.teacher_id} onChange={(e) => setForm({ ...form, teacher_id: e.target.value })}>
-            <option value="">No teacher</option>
+            <option value="">គ្មានគ្រូបង្រៀន</option>
             {teachers.map((t) => (
               <option key={t.id} value={t.id}>{t.name}</option>
             ))}
           </Select>
         </Field>
-        <Field label="Code" htmlFor="subj-code" error={errors.code} required>
-          <Input id="subj-code" value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} error={errors.code} placeholder="e.g. CS208" />
+        <Field label="កូដមុខវិជ្ជា" htmlFor="subj-code" error={errors.code} required>
+          <Input id="subj-code" value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} error={errors.code} placeholder="ឧ. CS208" />
         </Field>
-        <Field label="Name" htmlFor="subj-name" error={errors.name} required>
-          <Input id="subj-name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} error={errors.name} placeholder="e.g. Database Systems" />
+        <Field label="ឈ្មោះមុខវិជ្ជា" htmlFor="subj-name" error={errors.name} required>
+          <Input id="subj-name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} error={errors.name} placeholder="ឧ. ប្រព័ន្ធមូលដ្ឋានទិន្នន័យ" />
         </Field>
-        <Field label="Credits" htmlFor="subj-credits" error={errors.credits} required>
+        <Field label="ក្រេឌីត" htmlFor="subj-credits" error={errors.credits} required>
           <Input id="subj-credits" type="number" min="0" max="12" value={form.credits} onChange={(e) => setForm({ ...form, credits: e.target.value })} error={errors.credits} />
         </Field>
-        <Field label="Final score (0-100)" htmlFor="subj-score" error={errors.final_score} hint="Leave empty while the subject is still in progress.">
+        <Field label="ពិន្ទុបញ្ចប់ (0-100)" htmlFor="subj-score" error={errors.final_score} hint="ទុកឱ្យទទេខណៈពេលមុខវិជ្ជាកំពុងសិក្សា។">
           <Input id="subj-score" type="number" min="0" max="100" step="0.01" value={form.final_score} onChange={(e) => setForm({ ...form, final_score: e.target.value })} error={errors.final_score} />
         </Field>
-        <Field label="Letter grade" htmlFor="subj-grade" error={errors.letter_grade}>
+        <Field label="និទ្ទេស" htmlFor="subj-grade" error={errors.letter_grade}>
           <Select id="subj-grade" value={form.letter_grade} onChange={(e) => setForm({ ...form, letter_grade: e.target.value })}>
-            <option value="">Not graded yet</option>
+            <option value="">មិនទាន់ដាក់និទ្ទេស</option>
             {LETTER_GRADES.map((g) => (
               <option key={g} value={g}>{g}</option>
             ))}
           </Select>
         </Field>
-        <Field label="Color" htmlFor="subj-color" error={errors.color}>
+        <Field label="ពណ៌" htmlFor="subj-color" error={errors.color}>
           <div className="flex items-center gap-2">
             <input
               id="subj-color"
@@ -154,13 +155,13 @@ function SubjectFormModal({ onClose, subject, semesters, teachers, onSaved }) {
                   onClick={() => setForm({ ...form, color })}
                   className={`h-6 w-6 rounded-full border transition ${form.color.toLowerCase() === color ? 'border-white ring-2 ring-violet-400/50' : 'border-white/20'}`}
                   style={{ backgroundColor: color }}
-                  aria-label={`Use color ${color}`}
+                  aria-label={`ប្រើពណ៌ ${color}`}
                 />
               ))}
             </div>
           </div>
         </Field>
-        <Field label="Description" htmlFor="subj-desc" error={errors.description} className="sm:col-span-2">
+        <Field label="ការពិពណ៌នា" htmlFor="subj-desc" error={errors.description} className="sm:col-span-2">
           <Textarea id="subj-desc" rows={2} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
         </Field>
       </form>
@@ -185,8 +186,8 @@ function GradeFormModal({ onClose, subject, grade, onSaved }) {
   const submit = async (event) => {
     event.preventDefault();
     const local = {};
-    if (!form.title.trim()) local.title = 'Title is required.';
-    if (form.score === '' || Number.isNaN(Number(form.score))) local.score = 'Score is required.';
+    if (!form.title.trim()) local.title = 'តម្រូវឱ្យបញ្ចូលចំណងជើង។';
+    if (form.score === '' || Number.isNaN(Number(form.score))) local.score = 'តម្រូវឱ្យបញ្ចូលពិន្ទុ។';
     if (Object.keys(local).length) {
       setErrors(local);
       return;
@@ -206,12 +207,12 @@ function GradeFormModal({ onClose, subject, grade, onSaved }) {
       };
       if (grade) await gradesApi.update(grade.id, payload);
       else await gradesApi.create(payload);
-      toast.success(grade ? 'Grade updated.' : 'Grade added.');
+      toast.success(grade ? 'បានកែប្រែពិន្ទុ។' : 'បានបន្ថែមពិន្ទុ។');
       onSaved();
       onClose();
     } catch (error) {
       if (error.errors && Object.keys(error.errors).length) setErrors(error.errors);
-      toast.error(error.message || 'Could not save the grade.');
+      toast.error(error.message || 'មិនអាចរក្សាទុកពិន្ទុបានទេ។');
     } finally {
       setBusy(false);
     }
@@ -221,41 +222,41 @@ function GradeFormModal({ onClose, subject, grade, onSaved }) {
     <Modal
       open
       onClose={onClose}
-      title={grade ? 'Edit grade' : `Add grade — ${subject.code}`}
-      subtitle="Detailed assessment marks used by subject analytics."
+      title={grade ? 'កែសម្រួលពិន្ទុ' : `បន្ថែមពិន្ទុ — ${subject.code}`}
+      subtitle="ពិន្ទុវាយតម្លៃលម្អិតដែលប្រើសម្រាប់វិភាគមុខវិជ្ជា។"
       icon={ClipboardList}
       busy={busy}
       footer={
         <>
-          <Button variant="ghost" onClick={onClose} disabled={busy}>Cancel</Button>
-          <Button type="submit" form="grade-form" loading={busy}>{grade ? 'Save changes' : 'Add grade'}</Button>
+          <Button variant="ghost" onClick={onClose} disabled={busy}>បោះបង់</Button>
+          <Button type="submit" form="grade-form" loading={busy}>{grade ? 'រក្សាទុកការផ្លាស់ប្តូរ' : 'បន្ថែមពិន្ទុ'}</Button>
         </>
       }
     >
       <form id="grade-form" onSubmit={submit} className="grid gap-4 sm:grid-cols-2" noValidate>
-        <Field label="Title" htmlFor="gr-title" error={errors.title} required className="sm:col-span-2">
-          <Input id="gr-title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} error={errors.title} placeholder="e.g. Quiz 2 — Greedy Algorithms" />
+        <Field label="ចំណងជើង" htmlFor="gr-title" error={errors.title} required className="sm:col-span-2">
+          <Input id="gr-title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} error={errors.title} placeholder="ឧ. Quiz 2 — Greedy Algorithms" />
         </Field>
-        <Field label="Type" htmlFor="gr-type" error={errors.grade_type}>
+        <Field label="ប្រភេទ" htmlFor="gr-type" error={errors.grade_type}>
           <Select id="gr-type" value={form.grade_type} onChange={(e) => setForm({ ...form, grade_type: e.target.value })}>
             {Object.entries(GRADE_TYPES).map(([value, label]) => (
               <option key={value} value={value}>{label}</option>
             ))}
           </Select>
         </Field>
-        <Field label="Recorded date" htmlFor="gr-date" error={errors.recorded_at}>
+        <Field label="ថ្ងៃកត់ត្រា" htmlFor="gr-date" error={errors.recorded_at}>
           <Input id="gr-date" type="date" value={form.recorded_at || ''} onChange={(e) => setForm({ ...form, recorded_at: e.target.value })} />
         </Field>
-        <Field label="Score" htmlFor="gr-score" error={errors.score} required>
+        <Field label="ពិន្ទុ" htmlFor="gr-score" error={errors.score} required>
           <Input id="gr-score" type="number" min="0" step="0.01" value={form.score} onChange={(e) => setForm({ ...form, score: e.target.value })} error={errors.score} />
         </Field>
-        <Field label="Max score" htmlFor="gr-max" error={errors.max_score}>
+        <Field label="ពិន្ទុអតិបរមា" htmlFor="gr-max" error={errors.max_score}>
           <Input id="gr-max" type="number" min="1" step="0.01" value={form.max_score} onChange={(e) => setForm({ ...form, max_score: e.target.value })} error={errors.max_score} />
         </Field>
-        <Field label="Weight (%)" htmlFor="gr-weight" error={errors.weight}>
+        <Field label="ទម្ងន់ (%)" htmlFor="gr-weight" error={errors.weight}>
           <Input id="gr-weight" type="number" min="0" max="100" step="0.01" value={form.weight} onChange={(e) => setForm({ ...form, weight: e.target.value })} error={errors.weight} />
         </Field>
-        <Field label="Notes" htmlFor="gr-notes" error={errors.notes} className="sm:col-span-2">
+        <Field label="កំណត់ចំណាំ" htmlFor="gr-notes" error={errors.notes} className="sm:col-span-2">
           <Textarea id="gr-notes" rows={2} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
         </Field>
       </form>
@@ -279,13 +280,13 @@ function SubjectDetailModal({ onClose, subjectId, onChanged }) {
   };
 
   const removeGrade = async (grade) => {
-    if (!window.confirm(`Delete grade "${grade.title}"?`)) return;
+    if (!window.confirm(`លុបពិន្ទុ "${grade.title}" មែនទេ?`)) return;
     try {
       await gradesApi.remove(grade.id);
-      toast.success('Grade deleted.');
+      toast.success('បានលុបពិន្ទុ។');
       refresh();
     } catch (error) {
-      toast.error(error.message || 'Could not delete the grade.');
+      toast.error(error.message || 'មិនអាចលុបពិន្ទុបានទេ។');
     }
   };
 
@@ -294,26 +295,26 @@ function SubjectDetailModal({ onClose, subjectId, onChanged }) {
       <Modal
         open
         onClose={onClose}
-        title={subject ? `${subject.code} — ${subject.name}` : 'Subject details'}
-        subtitle={subject ? `Year ${subject.year_number} · Semester ${subject.semester_number} · ${subject.credits} credits` : 'Loading…'}
+        title={subject ? `${subject.code} — ${subject.name}` : 'ព័ត៌មានលម្អិតមុខវិជ្ជា'}
+        subtitle={subject ? `ឆ្នាំទី ${subject.year_number} · ឆមាសទី ${subject.semester_number} · ${subject.credits} ក្រេឌីត` : 'កំពុងផ្ទុក…'}
         icon={BookOpen}
         size="lg"
       >
         {detail.loading && !subject ? (
-          <LoadingState label="Loading subject…" />
+          <LoadingState label="កំពុងផ្ទុកមុខវិជ្ជា…" />
         ) : detail.error ? (
           <ErrorState error={detail.error} onRetry={detail.reload} />
         ) : subject ? (
           <div className="space-y-5">
             <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
-              {subject.teacher_name ? <Badge color="violet">{subject.teacher_name}</Badge> : <Badge color="slate">No teacher</Badge>}
+              {subject.teacher_name ? <Badge color="violet">{subject.teacher_name}</Badge> : <Badge color="slate">គ្មានគ្រូបង្រៀន</Badge>}
               {subject.final_score !== null && subject.final_score !== undefined ? (
-                <Badge color="emerald">Final {Number(subject.final_score).toFixed(1)}% {subject.letter_grade ? `· ${subject.letter_grade}` : ''}</Badge>
+                <Badge color="emerald">ពិន្ទុបញ្ចប់ {Number(subject.final_score).toFixed(1)}% {subject.letter_grade ? `· ${subject.letter_grade}` : ''}</Badge>
               ) : (
-                <Badge color="amber">Final score not entered</Badge>
+                <Badge color="amber">មិនទាន់បញ្ចូលពិន្ទុបញ្ចប់</Badge>
               )}
               {subject.grade_average > 0 ? (
-                <Badge color="blue">Assessment average {Number(subject.grade_average).toFixed(1)}%</Badge>
+                <Badge color="blue">មធ្យមភាគវាយតម្លៃ {Number(subject.grade_average).toFixed(1)}%</Badge>
               ) : null}
             </div>
 
@@ -321,9 +322,9 @@ function SubjectDetailModal({ onClose, subjectId, onChanged }) {
 
             <div className="grid grid-cols-3 gap-3">
               {[
-                { label: 'Assignments', value: subject.assignment_count },
-                { label: 'Class slots', value: subject.schedule_count },
-                { label: 'Grades', value: subject.grade_count },
+                { label: 'កិច្ចការសិក្សា', value: subject.assignment_count },
+                { label: 'ម៉ោងរៀន', value: subject.schedule_count },
+                { label: 'ពិន្ទុ', value: subject.grade_count },
               ].map((item) => (
                 <div key={item.label} className="rounded-xl border border-white/8 bg-night-900/40 p-3 text-center">
                   <p className="text-lg font-semibold text-white">{item.value ?? 0}</p>
@@ -334,13 +335,13 @@ function SubjectDetailModal({ onClose, subjectId, onChanged }) {
 
             <div>
               <CardHeader
-                title="Grades & assessments"
-                subtitle="Marks recorded for this subject"
+                title="ពិន្ទុ និងការវាយតម្លៃ"
+                subtitle="ពិន្ទុដែលបានកត់ត្រាសម្រាប់មុខវិជ្ជានេះ"
                 icon={ClipboardList}
-                action={<Button size="sm" variant="secondary" icon={Plus} onClick={() => setGradeTarget({ grade: null })}>Add grade</Button>}
+                action={<Button size="sm" variant="secondary" icon={Plus} onClick={() => setGradeTarget({ grade: null })}>បន្ថែមពិន្ទុ</Button>}
               />
               {grades.length === 0 ? (
-                <EmptyState icon={ClipboardList} title="No grades yet" description="Record quizzes, assignments and exams to see your assessment average." className="mt-3 py-6" />
+                <EmptyState icon={ClipboardList} title="មិនទាន់មានពិន្ទុនៅឡើយទេ" description="កត់ត្រាសំណួរខ្លី កិច្ចការ និងការប្រឡងដើម្បីមើលមធ្យមភាគរបស់អ្នក។" className="mt-3 py-6" />
               ) : (
                 <ul className="mt-3 space-y-2">
                   {grades.map((grade) => {
@@ -351,7 +352,7 @@ function SubjectDetailModal({ onClose, subjectId, onChanged }) {
                           <p className="truncate text-sm text-slate-100">{grade.title}</p>
                           <p className="text-[11px] text-slate-400">
                             {GRADE_TYPES[grade.grade_type] || grade.grade_type}
-                            {grade.weight ? ` · weight ${grade.weight}%` : ''}
+                            {grade.weight ? ` · ទម្ងន់ ${grade.weight}%` : ''}
                             {grade.recorded_at ? ` · ${formatDate(grade.recorded_at)}` : ''}
                           </p>
                         </div>
@@ -360,10 +361,10 @@ function SubjectDetailModal({ onClose, subjectId, onChanged }) {
                           <p className="text-[11px] text-slate-400">{pct.toFixed(1)}%</p>
                         </div>
                         <div className="flex shrink-0 items-center gap-1">
-                          <button type="button" onClick={() => setGradeTarget({ grade })} className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white" title="Edit grade">
+                          <button type="button" onClick={() => setGradeTarget({ grade })} className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white" title="កែសម្រួលពិន្ទុ">
                             <Pencil className="h-3.5 w-3.5" />
                           </button>
-                          <button type="button" onClick={() => removeGrade(grade)} className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-500/20 hover:text-rose-200" title="Delete grade">
+                          <button type="button" onClick={() => removeGrade(grade)} className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-500/20 hover:text-rose-200" title="លុបពិន្ទុ">
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
                         </div>
@@ -375,16 +376,16 @@ function SubjectDetailModal({ onClose, subjectId, onChanged }) {
             </div>
 
             <div>
-              <CardHeader title="Linked assignments" subtitle="Tasks that reference this subject" icon={GraduationCap} />
+              <CardHeader title="កិច្ចការដែលពាក់ព័ន្ធ" subtitle="កិច្ចការដែលភ្ជាប់ជាមួយមុខវិជ្ជានេះ" icon={GraduationCap} />
               {assignments.length === 0 ? (
-                <p className="mt-3 text-xs text-slate-500">No assignments for this subject.</p>
+                <p className="mt-3 text-xs text-slate-500">គ្មានកិច្ចការសម្រាប់មុខវិជ្ជានេះទេ។</p>
               ) : (
                 <ul className="mt-3 space-y-1.5">
                   {assignments.map((a) => (
                     <li key={a.id} className="flex items-center justify-between gap-2 rounded-lg border border-white/8 bg-night-900/40 px-3 py-2 text-xs">
                       <span className="truncate text-slate-200">{a.title}</span>
-                      <Badge color={a.effective_status === 'overdue' ? 'rose' : a.effective_status === 'completed' ? 'emerald' : a.effective_status === 'in_progress' ? 'blue' : 'amber'}>
-                        {a.effective_status.replace('_', ' ')}
+                      <Badge color={ASSIGNMENT_STATUSES[a.effective_status]?.color || 'slate'}>
+                        {ASSIGNMENT_STATUSES[a.effective_status]?.label || a.effective_status}
                       </Badge>
                     </li>
                   ))}
@@ -424,7 +425,7 @@ function TeacherFormModal({ onClose, teacher, onSaved }) {
   const submit = async (event) => {
     event.preventDefault();
     if (!form.name.trim()) {
-      setErrors({ name: 'Name is required.' });
+      setErrors({ name: 'តម្រូវឱ្យបញ្ចូលឈ្មោះ។' });
       return;
     }
     setErrors({});
@@ -440,12 +441,12 @@ function TeacherFormModal({ onClose, teacher, onSaved }) {
       };
       if (teacher) await teachersApi.update(teacher.id, payload);
       else await teachersApi.create(payload);
-      toast.success(teacher ? 'Teacher updated.' : 'Teacher added.');
+      toast.success(teacher ? 'បានកែប្រែព័ត៌មានគ្រូបង្រៀន។' : 'បានបន្ថែមគ្រូបង្រៀន។');
       onSaved();
       onClose();
     } catch (error) {
       if (error.errors && Object.keys(error.errors).length) setErrors(error.errors);
-      toast.error(error.message || 'Could not save the teacher.');
+      toast.error(error.message || 'មិនអាចរក្សាទុកព័ត៌មានគ្រូបង្រៀនបានទេ។');
     } finally {
       setBusy(false);
     }
@@ -455,34 +456,34 @@ function TeacherFormModal({ onClose, teacher, onSaved }) {
     <Modal
       open
       onClose={onClose}
-      title={teacher ? `Edit ${teacher.name}` : 'Add teacher'}
-      subtitle="Contact details are optional."
+      title={teacher ? `កែសម្រួល ${teacher.name}` : 'បន្ថែមគ្រូបង្រៀន'}
+      subtitle="ព័ត៌មានទំនាក់ទំនងគឺជាជម្រើសស្រេចចិត្ត។"
       icon={Users}
       busy={busy}
       footer={
         <>
-          <Button variant="ghost" onClick={onClose} disabled={busy}>Cancel</Button>
-          <Button type="submit" form="teacher-form" loading={busy}>{teacher ? 'Save changes' : 'Add teacher'}</Button>
+          <Button variant="ghost" onClick={onClose} disabled={busy}>បោះបង់</Button>
+          <Button type="submit" form="teacher-form" loading={busy}>{teacher ? 'រក្សាទុកការផ្លាស់ប្តូរ' : 'បន្ថែមគ្រូបង្រៀន'}</Button>
         </>
       }
     >
       <form id="teacher-form" onSubmit={submit} className="grid gap-4 sm:grid-cols-2" noValidate>
-        <Field label="Full name" htmlFor="tr-name" error={errors.name} required className="sm:col-span-2">
-          <Input id="tr-name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} error={errors.name} placeholder="e.g. Dr. Somchai Prasert" />
+        <Field label="ឈ្មោះពេញ" htmlFor="tr-name" error={errors.name} required className="sm:col-span-2">
+          <Input id="tr-name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} error={errors.name} placeholder="ឧ. Dr. Somchai Prasert" />
         </Field>
-        <Field label="Email" htmlFor="tr-email" error={errors.email}>
+        <Field label="អ៊ីមែល" htmlFor="tr-email" error={errors.email}>
           <Input id="tr-email" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} error={errors.email} />
         </Field>
-        <Field label="Phone" htmlFor="tr-phone" error={errors.phone}>
+        <Field label="លេខទូរស័ព្ទ" htmlFor="tr-phone" error={errors.phone}>
           <Input id="tr-phone" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
         </Field>
-        <Field label="Department" htmlFor="tr-dept" error={errors.department}>
+        <Field label="ដេប៉ាតឺម៉ង់" htmlFor="tr-dept" error={errors.department}>
           <Input id="tr-dept" value={form.department} onChange={(e) => setForm({ ...form, department: e.target.value })} />
         </Field>
-        <Field label="Office" htmlFor="tr-office" error={errors.office}>
-          <Input id="tr-office" value={form.office} onChange={(e) => setForm({ ...form, office: e.target.value })} placeholder="e.g. Room B-412" />
+        <Field label="ការិយាល័យ" htmlFor="tr-office" error={errors.office}>
+          <Input id="tr-office" value={form.office} onChange={(e) => setForm({ ...form, office: e.target.value })} placeholder="ឧ. បន្ទប់ B-412" />
         </Field>
-        <Field label="Notes" htmlFor="tr-notes" error={errors.notes} className="sm:col-span-2">
+        <Field label="កំណត់ចំណាំ" htmlFor="tr-notes" error={errors.notes} className="sm:col-span-2">
           <Textarea id="tr-notes" rows={2} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
         </Field>
       </form>
@@ -505,7 +506,7 @@ export default function Subjects() {
       years.flatMap((year) =>
         (year.semesters || []).map((sem) => ({
           id: sem.id,
-          label: `Year ${year.year_number} · ${sem.title}`,
+          label: `ឆ្នាំទី ${year.year_number} · ${sem.title}`,
           status: sem.status,
         })),
       ),
@@ -530,39 +531,39 @@ export default function Subjects() {
   const refresh = () => setVersion((v) => v + 1);
 
   const removeSubject = async (subject) => {
-    if (!window.confirm(`Delete ${subject.code} — ${subject.name}? Assignments stay but lose their subject link.`)) return;
+    if (!window.confirm(`លុប ${subject.code} — ${subject.name} មែនទេ? កិច្ចការសិក្សានៅតែរក្សាទុក ប៉ុន្តែនឹងបាត់តំណភ្ជាប់ទៅមុខវិជ្ជានេះ។`)) return;
     try {
       await subjectsApi.remove(subject.id);
-      toast.success('Subject deleted.');
+      toast.success('បានលុបមុខវិជ្ជា។');
       refresh();
     } catch (error) {
-      toast.error(error.message || 'Could not delete the subject.');
+      toast.error(error.message || 'មិនអាចលុបមុខវិជ្ជាបានទេ។');
     }
   };
 
   const removeTeacher = async (teacher) => {
-    if (!window.confirm(`Delete ${teacher.name}? Subjects taught by them stay without a teacher.`)) return;
+    if (!window.confirm(`លុប ${teacher.name} មែនទេ? មុខវិជ្ជាដែលបង្រៀនដោយគាត់នឹងនៅតែរក្សាទុកដោយគ្មានគ្រូ។`)) return;
     try {
       await teachersApi.remove(teacher.id);
-      toast.success('Teacher deleted.');
+      toast.success('បានលុបគ្រូបង្រៀន។');
       refresh();
     } catch (error) {
-      toast.error(error.message || 'Could not delete the teacher.');
+      toast.error(error.message || 'មិនអាចលុបគ្រូបង្រៀនបានទេ។');
     }
   };
 
-  if (yearsState.loading && !yearsState.data) return <LoadingState label="Loading subjects…" />;
+  if (yearsState.loading && !yearsState.data) return <LoadingState label="កំពុងផ្ទុកមុខវិជ្ជា…" />;
   if (yearsState.error && !yearsState.data) return <ErrorState error={yearsState.error} onRetry={yearsState.reload} />;
 
   return (
     <div>
       <PageHeader
-        title="Subjects & Teachers"
-        subtitle="Every subject across your semesters, with teachers, credits, final grades and detailed assessment marks."
+        title="មុខវិជ្ជា និងគ្រូបង្រៀន"
+        subtitle="គ្រប់មុខវិជ្ជាក្នុងឆមាសទាំងអស់ ជាមួយគ្រូបង្រៀន ក្រេឌីត ពិន្ទុបញ្ចប់ និងពិន្ទុវាយតម្លៃលម្អិត។"
         icon={BookOpen}
         actions={
           <Button icon={Plus} onClick={() => setSubjectModal({ subject: null })}>
-            Add subject
+            បន្ថែមមុខវិជ្ជា
           </Button>
         }
       />
@@ -574,7 +575,7 @@ export default function Subjects() {
             <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
             <Input
               className="py-1.5 pl-8 text-xs"
-              placeholder={tab === 'subjects' ? 'Search subjects…' : 'Search teachers…'}
+              placeholder={tab === 'subjects' ? 'ស្វែងរកមុខវិជ្ជា…' : 'ស្វែងរកគ្រូបង្រៀន…'}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -584,11 +585,11 @@ export default function Subjects() {
               className="w-auto min-w-[200px] py-1.5 text-xs"
               value={effectiveSemesterId}
               onChange={(e) => setSemesterId(e.target.value)}
-              aria-label="Semester filter"
+              aria-label="តម្រងឆមាស"
             >
               {semesters.map((sem) => (
                 <option key={sem.id} value={sem.id}>
-                  {sem.label} {sem.status === 'active' ? '(active)' : ''}
+                  {sem.label} {sem.status === 'active' ? '(កំពុងសិក្សា)' : ''}
                 </option>
               ))}
             </Select>
@@ -602,19 +603,19 @@ export default function Subjects() {
               onClick={() => setTab('subjects')}
               className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${tab === 'subjects' ? 'bg-violet-500/25 text-white' : 'text-slate-400 hover:text-slate-200'}`}
             >
-              Subjects ({subjects.length})
+              មុខវិជ្ជា ({subjects.length})
             </button>
             <button
               type="button"
               onClick={() => setTab('teachers')}
               className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${tab === 'teachers' ? 'bg-violet-500/25 text-white' : 'text-slate-400 hover:text-slate-200'}`}
             >
-              Teachers ({teachers.length})
+              គ្រូបង្រៀន ({teachers.length})
             </button>
           </div>
           {tab === 'teachers' ? (
             <Button size="sm" icon={Plus} onClick={() => setTeacherModal({ teacher: null })}>
-              Add teacher
+              បន្ថែមគ្រូបង្រៀន
             </Button>
           ) : null}
         </div>
@@ -622,15 +623,15 @@ export default function Subjects() {
 
       {tab === 'subjects' ? (
         subjectsState.loading && !subjectsState.data ? (
-          <LoadingState label="Loading subjects…" />
+          <LoadingState label="កំពុងផ្ទុកមុខវិជ្ជា…" />
         ) : subjectsState.error ? (
           <ErrorState error={subjectsState.error} onRetry={subjectsState.reload} />
         ) : subjects.length === 0 ? (
           <EmptyState
             icon={BookOpen}
-            title="No subjects here"
-            description="Add a subject to this semester or switch the semester filter."
-            action={<Button icon={Plus} onClick={() => setSubjectModal({ subject: null })}>Add subject</Button>}
+            title="មិនមានមុខវិជ្ជានៅទីនេះទេ"
+            description="បន្ថែមមុខវិជ្ជាទៅក្នុងឆមាសនេះ ឬប្តូរតម្រងឆមាស។"
+            action={<Button icon={Plus} onClick={() => setSubjectModal({ subject: null })}>បន្ថែមមុខវិជ្ជា</Button>}
           />
         ) : (
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -644,27 +645,27 @@ export default function Subjects() {
                       <p className="mt-0.5 truncate text-sm font-medium text-slate-100">{subject.name}</p>
                     </button>
                     <div className="flex shrink-0 items-center gap-0.5">
-                      <button type="button" onClick={() => setSubjectModal({ subject })} className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white" title="Edit subject">
+                      <button type="button" onClick={() => setSubjectModal({ subject })} className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white" title="កែសម្រួលមុខវិជ្ជា">
                         <Pencil className="h-3.5 w-3.5" />
                       </button>
-                      <button type="button" onClick={() => removeSubject(subject)} className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-500/20 hover:text-rose-200" title="Delete subject">
+                      <button type="button" onClick={() => removeSubject(subject)} className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-500/20 hover:text-rose-200" title="លុបមុខវិជ្ជា">
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     </div>
                   </div>
 
                   <p className="mt-2 text-xs text-slate-400">
-                    {subject.teacher_name || 'No teacher'} · {subject.credits} credits
+                    {subject.teacher_name || 'គ្មានគ្រូបង្រៀន'} · {subject.credits} ក្រេឌីត
                   </p>
 
                   <div className="mt-3 flex items-center justify-between text-xs">
-                    <span className="text-slate-400">Year {subject.year_number} · Sem {subject.semester_number}</span>
+                    <span className="text-slate-400">ឆ្នាំទី {subject.year_number} · ឆមាសទី {subject.semester_number}</span>
                     {hasScore ? (
                       <span className="font-semibold text-white">
                         {Number(subject.final_score).toFixed(1)}%{subject.letter_grade ? ` · ${subject.letter_grade}` : ''}
                       </span>
                     ) : (
-                      <Badge color="slate">In progress</Badge>
+                      <Badge color="slate">កំពុងសិក្សា</Badge>
                     )}
                   </div>
                   <div className="mt-1.5">
@@ -672,9 +673,9 @@ export default function Subjects() {
                   </div>
 
                   <div className="mt-3 flex items-center justify-between border-t border-white/6 pt-2.5 text-[11px] text-slate-500">
-                    <span>{subject.assignment_count} assignments · {subject.grade_count} grades</span>
+                    <span>{subject.assignment_count} កិច្ចការ · {subject.grade_count} ពិន្ទុ</span>
                     <button type="button" onClick={() => setDetailId(subject.id)} className="text-violet-300 hover:text-violet-200">
-                      View details →
+                      មើលព័ត៌មានលម្អិត →
                     </button>
                   </div>
                 </Card>
@@ -683,15 +684,15 @@ export default function Subjects() {
           </div>
         )
       ) : teachersState.loading && !teachersState.data ? (
-        <LoadingState label="Loading teachers…" />
+        <LoadingState label="កំពុងផ្ទុកគ្រូបង្រៀន…" />
       ) : teachersState.error ? (
         <ErrorState error={teachersState.error} onRetry={teachersState.reload} />
       ) : teachers.length === 0 ? (
         <EmptyState
           icon={Users}
-          title="No teachers found"
-          description="Add your lecturers so you can assign them to subjects."
-          action={<Button icon={Plus} onClick={() => setTeacherModal({ teacher: null })}>Add teacher</Button>}
+          title="រកមិនឃើញគ្រូបង្រៀនទេ"
+          description="បន្ថែមគ្រូបង្រៀនរបស់អ្នកដើម្បីភ្ជាប់ទៅមុខវិជ្ជា។"
+          action={<Button icon={Plus} onClick={() => setTeacherModal({ teacher: null })}>បន្ថែមគ្រូបង្រៀន</Button>}
         />
       ) : (
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -704,14 +705,14 @@ export default function Subjects() {
                   </span>
                   <div>
                     <p className="text-sm font-medium text-slate-100">{teacher.name}</p>
-                    <p className="text-xs text-slate-400">{teacher.department || 'No department'}</p>
+                    <p className="text-xs text-slate-400">{teacher.department || 'គ្មានដេប៉ាតឺម៉ង់'}</p>
                   </div>
                 </div>
                 <div className="flex shrink-0 items-center gap-0.5">
-                  <button type="button" onClick={() => setTeacherModal({ teacher })} className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white" title="Edit teacher">
+                  <button type="button" onClick={() => setTeacherModal({ teacher })} className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white" title="កែសម្រួលគ្រូបង្រៀន">
                     <Pencil className="h-3.5 w-3.5" />
                   </button>
-                  <button type="button" onClick={() => removeTeacher(teacher)} className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-500/20 hover:text-rose-200" title="Delete teacher">
+                  <button type="button" onClick={() => removeTeacher(teacher)} className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-500/20 hover:text-rose-200" title="លុបគ្រូបង្រៀន">
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
                 </div>
@@ -720,7 +721,7 @@ export default function Subjects() {
                 {teacher.email ? <li className="flex items-center gap-2"><Mail className="h-3.5 w-3.5 text-slate-500" />{teacher.email}</li> : null}
                 {teacher.phone ? <li className="flex items-center gap-2"><Phone className="h-3.5 w-3.5 text-slate-500" />{teacher.phone}</li> : null}
                 {teacher.office ? <li className="flex items-center gap-2"><DoorOpen className="h-3.5 w-3.5 text-slate-500" />{teacher.office}</li> : null}
-                <li className="flex items-center gap-2"><Building2 className="h-3.5 w-3.5 text-slate-500" />{teacher.subject_count} subject{teacher.subject_count === 1 ? '' : 's'}</li>
+                <li className="flex items-center gap-2"><Building2 className="h-3.5 w-3.5 text-slate-500" />{teacher.subject_count} មុខវិជ្ជា</li>
               </ul>
             </Card>
           ))}

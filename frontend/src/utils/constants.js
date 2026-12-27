@@ -3,94 +3,94 @@
  */
 
 export const ASSIGNMENT_CATEGORIES = {
-  individual: { label: 'Individual Assignment', short: 'Individual', color: 'violet' },
-  group: { label: 'Group Assignment', short: 'Group', color: 'blue' },
-  homework: { label: 'Homework', short: 'Homework', color: 'amber' },
-  project: { label: 'Project', short: 'Project', color: 'emerald' },
-  exam: { label: 'Exam', short: 'Exam', color: 'rose' },
+  individual: { label: 'កិច្ចការបុគ្គល', short: 'បុគ្គល', color: 'violet' },
+  group: { label: 'កិច្ចការក្រុម', short: 'ក្រុម', color: 'blue' },
+  homework: { label: 'កិច្ចការផ្ទះ', short: 'កិច្ចការផ្ទះ', color: 'amber' },
+  project: { label: 'គម្រោង', short: 'គម្រោង', color: 'emerald' },
+  exam: { label: 'ការប្រឡង', short: 'ប្រឡង', color: 'rose' },
 };
 
 export const ASSIGNMENT_STATUSES = {
-  pending: { label: 'Pending', color: 'amber' },
-  in_progress: { label: 'In Progress', color: 'blue' },
-  completed: { label: 'Completed', color: 'emerald' },
-  overdue: { label: 'Overdue', color: 'rose' },
+  pending: { label: 'កំពុងរង់ចាំ', color: 'amber' },
+  in_progress: { label: 'កំពុងធ្វើ', color: 'blue' },
+  completed: { label: 'បានបញ្ចប់', color: 'emerald' },
+  overdue: { label: 'ហួសកំណត់', color: 'rose' },
 };
 
 export const PRIORITIES = {
-  low: { label: 'Low', color: 'slate' },
-  medium: { label: 'Medium', color: 'blue' },
-  high: { label: 'High', color: 'rose' },
+  low: { label: 'ទាប', color: 'slate' },
+  medium: { label: 'មធ្យម', color: 'blue' },
+  high: { label: 'ខ្ពស់', color: 'rose' },
 };
 
 export const GROUP_STATUSES = {
-  planned: { label: 'Planned', color: 'slate' },
-  in_progress: { label: 'In Progress', color: 'blue' },
-  completed: { label: 'Completed', color: 'emerald' },
+  planned: { label: 'បានរៀបចំផែនការ', color: 'slate' },
+  in_progress: { label: 'កំពុងដំណើរការ', color: 'blue' },
+  completed: { label: 'បានបញ្ចប់', color: 'emerald' },
 };
 
 export const PROJECT_STATUSES = {
-  planned: { label: 'Planned', color: 'slate' },
-  in_progress: { label: 'In Progress', color: 'blue' },
-  completed: { label: 'Completed', color: 'emerald' },
-  on_hold: { label: 'On Hold', color: 'amber' },
+  planned: { label: 'បានរៀបចំផែនការ', color: 'slate' },
+  in_progress: { label: 'កំពុងដំណើរការ', color: 'blue' },
+  completed: { label: 'បានបញ្ចប់', color: 'emerald' },
+  on_hold: { label: 'ផ្អាកបណ្តោះអាសន្ន', color: 'amber' },
 };
 
 export const VERIFICATION_STATUSES = {
-  pending: { label: 'Pending', color: 'amber' },
-  verified: { label: 'Verified', color: 'emerald' },
-  rejected: { label: 'Rejected', color: 'rose' },
+  pending: { label: 'កំពុងរង់ចាំ', color: 'amber' },
+  verified: { label: 'បានផ្ទៀងផ្ទាត់', color: 'emerald' },
+  rejected: { label: 'បានបដិសេធ', color: 'rose' },
 };
 
 export const PLAN_TYPES = {
-  daily: 'Daily',
-  weekly: 'Weekly',
-  monthly: 'Monthly',
+  daily: 'ប្រចាំថ្ងៃ',
+  weekly: 'ប្រចាំសប្តាហ៍',
+  monthly: 'ប្រចាំខែ',
 };
 
 export const PLAN_CATEGORIES = {
-  study: 'Study',
-  revision: 'Revision',
-  exam_prep: 'Exam Prep',
-  reading: 'Reading',
-  practice: 'Practice',
-  other: 'Other',
+  study: 'សិក្សា',
+  revision: 'រំលឹកមេរៀន',
+  exam_prep: 'ត្រៀមប្រឡង',
+  reading: 'អានសៀវភៅ',
+  practice: 'អនុវត្ត',
+  other: 'ផ្សេងៗ',
 };
 
 export const PLAN_STATUSES = {
-  planned: { label: 'Planned', color: 'slate' },
-  in_progress: { label: 'In Progress', color: 'blue' },
-  completed: { label: 'Completed', color: 'emerald' },
+  planned: { label: 'បានរៀបចំផែនការ', color: 'slate' },
+  in_progress: { label: 'កំពុងធ្វើ', color: 'blue' },
+  completed: { label: 'បានបញ្ចប់', color: 'emerald' },
 };
 
 export const GOAL_STATUSES = {
-  active: { label: 'Active', color: 'blue' },
-  completed: { label: 'Completed', color: 'emerald' },
-  paused: { label: 'Paused', color: 'amber' },
+  active: { label: 'កំពុងដំណើរការ', color: 'blue' },
+  completed: { label: 'បានបញ្ចប់', color: 'emerald' },
+  paused: { label: 'បានផ្អាក', color: 'amber' },
 };
 
 export const GRADE_TYPES = {
-  assignment: 'Assignment',
-  quiz: 'Quiz',
-  midterm: 'Midterm',
-  final: 'Final',
-  project: 'Project',
-  other: 'Other',
+  assignment: 'កិច្ចការ',
+  quiz: 'សំណួរខ្លី (Quiz)',
+  midterm: 'ប្រឡងពាក់កណ្តាលឆមាស',
+  final: 'ប្រឡងបញ្ចប់ឆមាស',
+  project: 'គម្រោង',
+  other: 'ផ្សេងៗ',
 };
 
 export const ACHIEVEMENT_CATEGORIES = {
-  award: 'Award',
-  scholarship: 'Scholarship',
-  certification: 'Certification',
-  honor: 'Honor',
-  competition: 'Competition',
-  other: 'Other',
+  award: 'ពានរង្វាន់',
+  scholarship: 'អាហារូបករណ៍',
+  certification: 'វិញ្ញាបនបត្រ',
+  honor: 'កិត្តិយស',
+  competition: 'ការប្រកួតប្រជែង',
+  other: 'ផ្សេងៗ',
 };
 
 export const YEAR_STATUSES = {
-  upcoming: { label: 'Upcoming', color: 'slate' },
-  active: { label: 'Active', color: 'blue' },
-  completed: { label: 'Completed', color: 'emerald' },
+  upcoming: { label: 'នឹងមកដល់', color: 'slate' },
+  active: { label: 'កំពុងសិក្សា', color: 'blue' },
+  completed: { label: 'បានបញ្ចប់', color: 'emerald' },
 };
 
 export const LETTER_GRADES = ['A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D+', 'D', 'F'];
@@ -100,11 +100,11 @@ export const SUBJECT_COLORS = [
 ];
 
 export const DAY_OPTIONS = [
-  { value: 1, label: 'Monday' },
-  { value: 2, label: 'Tuesday' },
-  { value: 3, label: 'Wednesday' },
-  { value: 4, label: 'Thursday' },
-  { value: 5, label: 'Friday' },
-  { value: 6, label: 'Saturday' },
-  { value: 0, label: 'Sunday' },
+  { value: 1, label: 'ថ្ងៃចន្ទ' },
+  { value: 2, label: 'ថ្ងៃអង្គារ' },
+  { value: 3, label: 'ថ្ងៃពុធ' },
+  { value: 4, label: 'ថ្ងៃព្រហស្បតិ៍' },
+  { value: 5, label: 'ថ្ងៃសុក្រ' },
+  { value: 6, label: 'ថ្ងៃសៅរ៍' },
+  { value: 0, label: 'ថ្ងៃអាទិត្យ' },
 ];

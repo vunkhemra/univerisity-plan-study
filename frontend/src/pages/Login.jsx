@@ -7,9 +7,9 @@ import Button from '../components/common/Button.jsx';
 import { Field, Input } from '../components/common/Form.jsx';
 
 const HIGHLIGHTS = [
-  { icon: CalendarClock, title: 'Plan every semester', text: 'Timetable, deadlines, study sessions and reminders in one place.' },
-  { icon: BarChart3, title: 'Track your progress', text: 'Grades, credits and completion analytics from Year 1 to Year 4.' },
-  { icon: ShieldCheck, title: 'Private by design', text: 'Single-student app with session auth, CSRF protection and manual payment checks.' },
+  { icon: CalendarClock, title: 'រៀបចំផែនការគ្រប់ឆមាស', text: 'កាលវិភាគ កាលបរិច្ឆេទផុតកំណត់ វគ្គសិក្សា និងការរំលឹកនៅកន្លែងតែមួយ។' },
+  { icon: BarChart3, title: 'តាមដានវឌ្ឍនភាពរបស់អ្នក', text: 'ពិន្ទុ ក្រេឌីត និងការវិភាគការបញ្ចប់ការងារពីឆ្នាំទី 1 ដល់ឆ្នាំទី 4។' },
+  { icon: ShieldCheck, title: 'ឯកជនភាពជាអាទិភាព', text: 'កម្មវិធីសម្រាប់និស្សិតម្នាក់ជាមួយការផ្ទៀងផ្ទាត់សម័យប្រជុំ ការការពារ CSRF និងការផ្ទៀងផ្ទាត់ការបង់ប្រាក់ដោយដៃ។' },
 ];
 
 export default function Login() {
@@ -27,20 +27,20 @@ export default function Login() {
     setErrors({});
     if (!email.trim() || !password) {
       setErrors({
-        ...(email.trim() ? {} : { email: 'Email is required.' }),
-        ...(password ? {} : { password: 'Password is required.' }),
+        ...(email.trim() ? {} : { email: 'តម្រូវឱ្យបញ្ចូលអ៊ីមែល។' }),
+        ...(password ? {} : { password: 'តម្រូវឱ្យបញ្ចូលពាក្យសម្ងាត់។' }),
       });
       return;
     }
     setBusy(true);
     try {
       const user = await login(email.trim(), password);
-      toast.success(`Welcome back, ${user.name.split(' ')[0]}!`);
+      toast.success(`សូមស្វាគមន៍ការត្រឡប់មកវិញ ${user.name.split(' ')[0]}!`);
       const target = location.state?.from || '/';
       navigate(target, { replace: true });
     } catch (error) {
       if (error.errors && Object.keys(error.errors).length) setErrors(error.errors);
-      toast.error(error.message || 'Login failed.');
+      toast.error(error.message || 'ការចូលប្រព័ន្ធបានបរាជ័យ។');
     } finally {
       setBusy(false);
     }
@@ -59,19 +59,19 @@ export default function Login() {
           </span>
           <div>
             <p className="text-base font-semibold text-white">University Hub</p>
-            <p className="text-xs text-slate-400">Personal Academic Management System</p>
+            <p className="text-xs text-slate-400">ប្រព័ន្ធគ្រប់គ្រងការសិក្សាផ្ទាល់ខ្លួន</p>
           </div>
         </div>
 
         <div className="relative max-w-lg">
           <p className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-violet-400/25 bg-violet-500/10 px-3 py-1 text-[11px] font-medium text-violet-200">
-            <Sparkles className="h-3 w-3" /> Year 1 → Year 4 academic OS
+            <Sparkles className="h-3 w-3" /> ប្រព័ន្ធសិក្សា ឆ្នាំទី 1 → ឆ្នាំទី 4
           </p>
-          <h1 className="text-4xl font-semibold leading-tight tracking-tight text-white">
-            Your whole <span className="text-gradient">university life</span>, organised.
+          <h1 className="text-4xl font-semibold leading-snug tracking-tight text-white">
+            រៀបចំ<span className="text-gradient">ជីវិតសាកលវិទ្យាល័យ</span>ទាំងមូលរបស់អ្នកឱ្យមានរបៀប។
           </h1>
           <p className="mt-4 text-sm leading-relaxed text-slate-400">
-            Schedule classes, track assignments and grades, manage group work, projects, tuition records and daily study plans — all in one calm, futuristic dashboard.
+            រៀបចំកាលវិភាគរៀន តាមដានកិច្ចការ និងពិន្ទុ គ្រប់គ្រងការងារក្រុម គម្រោង កំណត់ត្រាថ្លៃសិក្សា និងផែនការសិក្សាប្រចាំថ្ងៃ — ទាំងអស់នៅក្នុងផ្ទាំងគ្រប់គ្រងតែមួយដ៏ស្រស់ស្អាត និងទំនើប។
           </p>
 
           <ul className="mt-8 space-y-4">
@@ -89,7 +89,7 @@ export default function Login() {
           </ul>
         </div>
 
-        <p className="relative text-[11px] text-slate-500">Built for one student — your data stays on your own PostgreSQL server.</p>
+        <p className="relative text-[11px] text-slate-500">បង្កើតឡើងសម្រាប់និស្សិតម្នាក់ — ទិន្នន័យរបស់អ្នកត្រូវបានរក្សាទុកក្នុងម៉ាស៊ីនបម្រើ PostgreSQL ផ្ទាល់ខ្លួនរបស់អ្នក។</p>
       </div>
 
       {/* Right: login form */}
@@ -101,16 +101,16 @@ export default function Login() {
             </span>
             <div>
               <p className="text-base font-semibold text-white">University Hub</p>
-              <p className="text-xs text-slate-400">Personal Academic Management</p>
+              <p className="text-xs text-slate-400">ប្រព័ន្ធគ្រប់គ្រងការសិក្សាផ្ទាល់ខ្លួន</p>
             </div>
           </div>
 
           <div className="glass-card p-6 sm:p-8">
-            <h2 className="text-xl font-semibold text-white">Sign in</h2>
-            <p className="mt-1 text-sm text-slate-400">Use your student account to open the dashboard.</p>
+            <h2 className="text-xl font-semibold text-white">ចូលប្រព័ន្ធ</h2>
+            <p className="mt-1 text-sm text-slate-400">ប្រើប្រាស់គណនីនិស្សិតរបស់អ្នកដើម្បីបើកផ្ទាំងគ្រប់គ្រង។</p>
 
             <form onSubmit={submit} className="mt-6 space-y-4" noValidate>
-              <Field label="Email" htmlFor="login-email" error={errors.email} required>
+              <Field label="អ៊ីមែល" htmlFor="login-email" error={errors.email} required>
                 <div className="relative">
                   <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
                   <Input
@@ -126,7 +126,7 @@ export default function Login() {
                 </div>
               </Field>
 
-              <Field label="Password" htmlFor="login-password" error={errors.password} required>
+              <Field label="ពាក្យសម្ងាត់" htmlFor="login-password" error={errors.password} required>
                 <div className="relative">
                   <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
                   <Input
@@ -143,13 +143,13 @@ export default function Login() {
               </Field>
 
               <Button type="submit" loading={busy} className="w-full" size="lg">
-                {busy ? 'Signing in…' : 'Sign in'}
+                {busy ? 'កំពុងចូលប្រព័ន្ធ…' : 'ចូលប្រព័ន្ធ'}
                 {!busy ? <ArrowRight className="h-4 w-4" /> : null}
               </Button>
             </form>
 
             <div className="mt-6 rounded-xl border border-white/8 bg-white/3 px-4 py-3 text-xs leading-relaxed text-slate-400">
-              <span className="font-medium text-slate-300">Demo account (after running the seed):</span>
+              <span className="font-medium text-slate-300">គណនីសាកល្បង (បន្ទាប់ពីដំណើរការ seed)៖</span>
               <br />
               student@universityhub.local · UniversityHub2026!
             </div>

@@ -15,7 +15,7 @@ export default function StatCard({ label, value, sub = null, icon: Icon = null, 
     <div className={`glass-card glass-card-hover p-4 transition ${className}`}>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-[11px] font-medium uppercase tracking-wider text-slate-400">{label}</p>
+          <p className="text-[11px] font-medium text-slate-400">{label}</p>
           <p className="mt-1.5 text-2xl font-semibold leading-none text-white">{value}</p>
           {sub ? <p className="mt-1.5 truncate text-xs text-slate-400">{sub}</p> : null}
         </div>

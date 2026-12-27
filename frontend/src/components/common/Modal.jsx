@@ -63,7 +63,7 @@ export default function Modal({
             onClick={onClose}
             disabled={busy}
             className="rounded-lg p-1.5 text-slate-400 transition hover:bg-white/10 hover:text-white disabled:opacity-50"
-            aria-label="Close dialog"
+            aria-label="បិទប្រអប់"
           >
             <X className="h-4 w-4" />
           </button>
