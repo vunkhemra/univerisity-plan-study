@@ -44,7 +44,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'OPTIONS') {
 // Convert any uncaught exception into a JSON error instead of an HTML page.
 // ---------------------------------------------------------------------------
 set_exception_handler(static function (Throwable $e): void {
-    error_log('[university-hub] ' . get_class($e) . ': ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine());
+    $line = '[university-hub] ' . get_class($e) . ': ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine();
+    error_log($line);
+    if (PHP_SAPI === 'cli-server') {
+        // PaaS dashboards (Render, ...) only surface stderr in their log viewer.
+        file_put_contents('php://stderr', $line . PHP_EOL);
+    }
     if ($e instanceof PDOException && str_starts_with((string) $e->getCode(), '23')) {
         fail('The request conflicts with existing data (duplicate or invalid reference).', 409);
     }
