@@ -39,20 +39,63 @@ Files provided in `deploy/`:
 
 - VPS (1–2 GB RAM) running Ubuntu 24.04 LTS with SSH + sudo.
 - DNS `A` (and `AAAA` if you use IPv6) record for `YOUR_DOMAIN` → the VPS IP (wait until it resolves).
-- **Everything you want live must be pushed to git first.** This repo has only one commit
-  (`be5a36e`) and lots of uncommitted changes locally — a clone on the server gets the
-  committed state only:
+
+> **No domain name?** Use a free DuckDNS subdomain:
+>
+> 1. Sign in at <https://www.duckdns.org> and create a subdomain, e.g. `univhub-demo` →
+>    `univhub-demo.duckdns.org`.
+> 2. Type your VPS IPv4 into **current ip** and click **update ip** (or open
+>    `https://www.duckdns.org/update?domains=univhub-demo&token=YOUR_TOKEN&ip=VPS_IP`).
+> 3. Check it resolves to the VPS IP: `nslookup univhub-demo.duckdns.org 8.8.8.8`.
+> 4. Use `univhub-demo.duckdns.org` as `YOUR_DOMAIN` everywhere below.
+>
+> `duckdns.org` is on the Public Suffix List, so Let's Encrypt treats your subdomain as
+> its own registered domain (rate limits are per subdomain, not shared).
+
+- Open ports 80 and 443 in the VPS provider's firewall/security group (if one exists) —
+  Let's Encrypt validates over port 80 and the app is served on 443.
+- **The code must be on GitHub before the clone.** Everything currently in this repo is
+  already committed and pushed (`main` at `bf09ed2`, 4 `deploy/` files included).
+  Any change made after that still needs to be pushed before it reaches the server:
 
 ```bat
 cd university-hub
-git status
-git add -A
-git commit -m "Prepare for deployment"
-git push origin main
+git status                         # should be clean
+git add -A && git commit -m "..." && git push origin main
 ```
 
 > Ubuntu 22.04 ships PHP 8.1, which is too old (the app needs 8.2+). Either use 24.04
 > (PHP 8.3) or, on 22.04, add `ppa:ondrej/php` and install the `php8.3-*` packages instead.
+
+### Don't have a VPS yet? Rent one (5 minutes)
+
+The app needs a small Linux server. Entry plans (~1 GB RAM) are enough — the whole
+stack (nginx + PHP-FPM + PostgreSQL) fits comfortably, and you can delete the server
+when you're done (providers bill by the second/hour).
+
+| Provider | Entry plan | Notes |
+| --- | --- | --- |
+| **DigitalOcean** (recommended for beginners) | $6/mo — 1 vCPU, 1 GB RAM, 25 GB SSD | Friendliest dashboard, Singapore region, accepts card/PayPal |
+| Vultr | ~$5/mo — 1 GB RAM | Similar, many locations incl. Singapore |
+| Hetzner | ~€5.99/mo — 2 vCPU, 4 GB RAM | Cheapest, but signup ID verification and the cheap CX plans are often out of stock |
+
+DigitalOcean walkthrough:
+
+1. Sign up at <https://cloud.digitalocean.com/registrations/new> (email or GitHub login) and verify your email.
+2. Add a payment method (Visa/Mastercard debit or credit card, or PayPal).
+3. Click **Create → Droplets**:
+   - **Region:** Singapore (closest to Cambodia/SE Asia)
+   - **Image:** Ubuntu 24.04 LTS
+   - **Size:** Basic → Regular → **$6/mo** (1 GB RAM)
+   - **Authentication:** Password (the root password is emailed to you) — or SSH key if you have one
+4. Click **Create Droplet**, wait ~1 minute, then copy the **IPv4** address from the dashboard.
+5. Use that IP in DuckDNS (see the DuckDNS box above): replace `current ip` → **update ip**.
+6. Log in from Windows with the built-in SSH client: `ssh root@VPS_IP` (type `yes` to trust the
+   host key, then the password from your email).
+7. Continue with step 1 below on the server.
+
+> Tip: when the project is finished, **Destroy** the droplet in the DigitalOcean panel so
+> billing stops. Snapshots/backups are optional extras (~20% more).
 
 ## 1. Install packages (on the VPS)
 
@@ -183,9 +226,10 @@ sudo certbot certonly --webroot -w /var/www/certbot -d YOUR_DOMAIN \
   -m YOUR_EMAIL --agree-tos --no-eff-email \
   --deploy-hook "systemctl reload nginx"
 
-# 8c. enable the real site (edit YOUR_DOMAIN in 3 places first)
+# 8c. enable the real site (plug in your hostname, then enable it)
 sudo cp deploy/nginx/university-hub.conf /etc/nginx/sites-available/
-sudo nano /etc/nginx/sites-available/university-hub.conf
+sudo sed -i 's/YOUR_DOMAIN/univhub-demo.duckdns.org/g' /etc/nginx/sites-available/university-hub.conf
+sudo grep -c 'univhub-demo' /etc/nginx/sites-available/university-hub.conf    # expect 4
 sudo ln -sf /etc/nginx/sites-available/university-hub.conf /etc/nginx/sites-enabled/
 sudo rm -f /etc/nginx/sites-enabled/00-acme-bootstrap.conf
 sudo nginx -t && sudo systemctl reload nginx

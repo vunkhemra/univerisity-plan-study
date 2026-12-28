@@ -1,0 +1,35 @@
+# ---------------------------------------------------------------------------
+# University Hub - Docker build context
+# Keep local secrets, runtime data and build output out of the image.
+# ---------------------------------------------------------------------------
+
+.git
+.gitignore
+.gitattributes
+.dockerignore
+
+# Local runtime data (project-local PostgreSQL cluster, logs, uploads)
+.pgdata
+backend/logs
+backend/uploads
+
+# Secrets (never baked into an image layer)
+backend/.env
+backend/.env.*
+
+# Dependencies and build output (rebuilt inside the image)
+frontend/node_modules
+frontend/dist
+frontend/.vite
+node_modules
+dist
+
+# Not needed at runtime
+docs
+scripts
+.mcp.json
+deploy/DEPLOY.md
+deploy/nginx
+deploy/backend.env.production.example
+deploy/render.env.example
+README.md
