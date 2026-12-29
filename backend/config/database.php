@@ -32,7 +32,11 @@ function db(): PDO
         // All timestamps are stored and compared in UTC.
         $pdo->exec("SET TIME ZONE 'UTC'");
     } catch (PDOException $e) {
-        throw new RuntimeException('Database connection failed. Check backend/.env and that PostgreSQL is running.');
+        // Keep the driver message as the previous exception: it is the only
+        // detail that says *why* the connection failed (bad host, rejected
+        // password, missing pdo_pgsql, refused SSL, ...), and the front
+        // controller logs the whole chain.
+        throw new RuntimeException('Database connection failed. Check the DB_* environment variables.', 0, $e);
     }
 
     return $pdo;

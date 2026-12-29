@@ -21,7 +21,9 @@ date_default_timezone_set((string) config('app.timezone', 'UTC'));
 error_reporting(E_ALL);
 ini_set('display_errors', '0');
 ini_set('log_errors', '1');
-ini_set('error_log', __DIR__ . '/logs/php-error.log');
+// PaaS dashboards (Render, ...) only surface the process output, so the
+// built-in server logs to stderr; a local run keeps a file inside backend/logs.
+ini_set('error_log', PHP_SAPI === 'cli-server' ? 'php://stderr' : __DIR__ . '/logs/php-error.log');
 
 // ---------------------------------------------------------------------------
 // CORS (only needed when the frontend is served from another origin).
@@ -45,11 +47,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'OPTIONS') {
 // ---------------------------------------------------------------------------
 set_exception_handler(static function (Throwable $e): void {
     $line = '[university-hub] ' . get_class($e) . ': ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine();
-    error_log($line);
-    if (PHP_SAPI === 'cli-server') {
-        // PaaS dashboards (Render, ...) only surface stderr in their log viewer.
-        file_put_contents('php://stderr', $line . PHP_EOL);
+    for ($cause = $e->getPrevious(); $cause !== null; $cause = $cause->getPrevious()) {
+        $line .= PHP_EOL . '  caused by ' . get_class($cause) . ': ' . $cause->getMessage() . ' @ ' . $cause->getFile() . ':' . $cause->getLine();
     }
+    error_log($line);
     if ($e instanceof PDOException && str_starts_with((string) $e->getCode(), '23')) {
         fail('The request conflicts with existing data (duplicate or invalid reference).', 409);
     }
