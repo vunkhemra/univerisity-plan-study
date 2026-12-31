@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Trash2, Upload, Paperclip, Download, Loader2 } from 'lucide-react';
+import { Trash2, Upload, Download, Loader2, Eye } from 'lucide-react';
 import { attachmentsApi } from '../../services/resources.js';
 import { attachmentDownloadUrl } from '../../services/api.js';
 import { useToast } from '../../context/ToastContext.jsx';
 import { formatDate } from '../../utils/date.js';
+import DocumentViewerModal, { AttachmentFileIcon } from './DocumentViewerModal.jsx';
 
 function prettySize(bytes) {
   const n = Number(bytes) || 0;
@@ -13,13 +14,14 @@ function prettySize(bytes) {
 }
 
 /**
- * Reusable attachment list + uploader for any attachment entity
+ * Reusable attachment list + uploader + inline viewer for any attachment entity
  * (assignment, transaction, project, group, note).
  */
 export default function AttachmentsPanel({ entityType, entityId, attachments = [], onChange, compact = false }) {
   const toast = useToast();
   const [busy, setBusy] = useState(false);
   const [list, setList] = useState(attachments);
+  const [viewerIndex, setViewerIndex] = useState(null);
 
   useEffect(() => setList(attachments), [attachments]);
 
@@ -47,6 +49,11 @@ export default function AttachmentsPanel({ entityType, entityId, attachments = [
       await attachmentsApi.remove(attachment.id);
       const next = list.filter((item) => item.id !== attachment.id);
       setList(next);
+      setViewerIndex((current) => {
+        if (current === null) return null;
+        if (next.length === 0) return null;
+        return Math.min(current, next.length - 1);
+      });
       onChange?.(next);
       toast.success('បានលុបឯកសារភ្ជាប់។');
     } catch (error) {
@@ -68,22 +75,37 @@ export default function AttachmentsPanel({ entityType, entityId, attachments = [
         <p className="text-xs text-slate-500">មិនទាន់មានឯកសារភ្ជាប់នៅឡើយទេ។</p>
       ) : (
         <ul className="space-y-1.5">
-          {list.map((item) => (
+          {list.map((item, idx) => (
             <li
               key={item.id}
-              className="flex items-center gap-2 rounded-lg border border-white/8 bg-night-900/40 px-2.5 py-2 text-xs"
+              className="flex items-center gap-2 rounded-lg border border-white/8 bg-night-900/40 px-2.5 py-2 text-xs transition hover:border-white/15"
             >
-              <Paperclip className="h-3.5 w-3.5 shrink-0 text-violet-300" />
-              <span className="min-w-0 flex-1 truncate text-slate-200" title={item.original_name}>
+              <AttachmentFileIcon attachment={item} />
+              <button
+                type="button"
+                onClick={() => setViewerIndex(idx)}
+                className="min-w-0 flex-1 truncate text-left text-slate-200 transition hover:text-violet-200 hover:underline"
+                title={`មើល ${item.original_name}`}
+              >
                 {item.original_name}
-              </span>
+              </button>
               <span className="hidden shrink-0 text-[11px] text-slate-500 sm:inline">
                 {prettySize(item.size_bytes)} · {formatDate(item.created_at)}
               </span>
+              <button
+                type="button"
+                onClick={() => setViewerIndex(idx)}
+                className="rounded p-1 text-slate-300 transition hover:bg-violet-500/20 hover:text-violet-200"
+                title="មើលឯកសារ"
+                aria-label="មើលឯកសារ"
+              >
+                <Eye className="h-3.5 w-3.5" />
+              </button>
               <a
                 href={attachmentDownloadUrl(item.id)}
                 className="rounded p-1 text-slate-300 transition hover:bg-white/10 hover:text-white"
                 title="ទាញយក"
+                aria-label="ទាញយក"
               >
                 <Download className="h-3.5 w-3.5" />
               </a>
@@ -92,6 +114,7 @@ export default function AttachmentsPanel({ entityType, entityId, attachments = [
                 onClick={() => remove(item)}
                 className="rounded p-1 text-slate-400 transition hover:bg-rose-500/20 hover:text-rose-200"
                 title="លុបឯកសារភ្ជាប់"
+                aria-label="លុបឯកសារភ្ជាប់"
               >
                 <Trash2 className="h-3.5 w-3.5" />
               </button>
@@ -99,6 +122,14 @@ export default function AttachmentsPanel({ entityType, entityId, attachments = [
           ))}
         </ul>
       )}
+
+      {viewerIndex !== null && list.length > 0 ? (
+        <DocumentViewerModal
+          attachments={list}
+          initialIndex={viewerIndex}
+          onClose={() => setViewerIndex(null)}
+        />
+      ) : null}
     </div>
   );
 }

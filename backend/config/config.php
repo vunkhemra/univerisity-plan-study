@@ -72,8 +72,11 @@ function config(?string $key = null, mixed $default = null): mixed
             ],
             'session' => [
                 'name'     => $get('SESSION_NAME', 'university_hub_session'),
-                'lifetime' => (int) $get('SESSION_LIFETIME', '86400'),
+                'lifetime' => (int) $get('SESSION_LIFETIME', '2592000'),
                 'secure'   => filter_var($get('SESSION_SECURE', 'false'), FILTER_VALIDATE_BOOLEAN),
+                // "Stay signed in": how long the remember cookie can sign the
+                // browser back in without typing email + password again.
+                'remember_lifetime' => (int) $get('REMEMBER_LIFETIME', '31536000'),
             ],
             'cors' => [
                 'origins' => $origins,

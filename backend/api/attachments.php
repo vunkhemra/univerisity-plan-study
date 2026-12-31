@@ -199,14 +199,18 @@ $router->get('/api/attachments/{id}/download', function (int $id): void {
         fail('Attachment file is missing.', 404);
     }
 
-    $inlineTypes = ['application/pdf', 'image/png', 'image/jpeg', 'image/gif', 'image/webp', 'text/plain'];
+    $inlineTextTypes = ['text/plain', 'text/markdown', 'text/x-markdown', 'text/csv', 'application/csv'];
+    $inlineTypes = array_merge(['application/pdf', 'image/png', 'image/jpeg', 'image/gif', 'image/webp'], $inlineTextTypes);
     $inline = isset($_GET['inline']) && $_GET['inline'] === '1' && in_array($file['mime_type'], $inlineTypes, true);
     $disposition = $inline ? 'inline' : 'attachment';
+    $contentType = ($inline && in_array($file['mime_type'], $inlineTextTypes, true))
+        ? 'text/plain; charset=utf-8'
+        : $file['mime_type'];
 
     while (ob_get_level() > 0) {
         ob_end_clean();
     }
-    header('Content-Type: ' . $file['mime_type']);
+    header('Content-Type: ' . $contentType);
     header('Content-Length: ' . (string) filesize($realPath));
     header('Content-Disposition: ' . $disposition . '; filename="' . addcslashes($file['original_name'], '"\\') . '"; filename*=UTF-8\'\'' . rawurlencode($file['original_name']));
     header('X-Content-Type-Options: nosniff');

@@ -15,6 +15,7 @@ require __DIR__ . '/config/config.php';
 require __DIR__ . '/config/database.php';
 require __DIR__ . '/config/helpers.php';
 require __DIR__ . '/config/router.php';
+require __DIR__ . '/middleware/session_handler.php';
 require __DIR__ . '/middleware/auth.php';
 
 date_default_timezone_set((string) config('app.timezone', 'UTC'));

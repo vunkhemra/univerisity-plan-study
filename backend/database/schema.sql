@@ -5,7 +5,7 @@
 BEGIN;
 
 DROP TABLE IF EXISTS
-    attachments, achievements, reminders, study_goals, grades, notes, todos,
+    sessions, remember_tokens, attachments, achievements, reminders, study_goals, grades, notes, todos,
     study_plans, transactions, enrollments, projects, group_members, groups,
     assignments, class_schedules, subjects, teachers, semesters,
     academic_years, users
@@ -30,6 +30,27 @@ CREATE TABLE users (
     updated_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 CREATE UNIQUE INDEX idx_users_email_lower ON users (LOWER(email));
+
+-- ---------------------------------------------------------------------------
+-- PHP sessions (database-backed so a login survives container restarts)
+-- ---------------------------------------------------------------------------
+CREATE TABLE sessions (
+    id            TEXT PRIMARY KEY,
+    data          TEXT NOT NULL,
+    last_activity TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX idx_sessions_last_activity ON sessions (last_activity);
+
+-- ---------------------------------------------------------------------------
+-- "Stay signed in" tokens (long-lived remember cookie, hashed)
+-- ---------------------------------------------------------------------------
+CREATE TABLE remember_tokens (
+    token_hash TEXT PRIMARY KEY,
+    user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    expires_at TIMESTAMPTZ NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX idx_remember_tokens_user ON remember_tokens (user_id);
 
 -- ---------------------------------------------------------------------------
 -- Academic years & semesters (Year 1 - Year 4 academic journey)

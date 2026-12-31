@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { setCsrfToken } from '../services/api.js';
+import { setCsrfToken, setSessionRefresher } from '../services/api.js';
 import { authApi } from '../services/resources.js';
 
 /**
@@ -46,6 +46,22 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     refresh();
   }, [refresh]);
+
+  // Lets the API client recover by itself when a request finds the session
+  // gone: /api/auth/me signs in again from the remember cookie and hands out
+  // a fresh CSRF token, then the failed request is replayed.
+  useEffect(() => {
+    setSessionRefresher(async () => {
+      try {
+        const data = await authApi.me();
+        applySession(data);
+        return Boolean(data && data.authenticated);
+      } catch {
+        return false;
+      }
+    });
+    return () => setSessionRefresher(null);
+  }, [applySession]);
 
   const login = useCallback(
     async (email, password) => {
