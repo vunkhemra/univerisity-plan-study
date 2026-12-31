@@ -138,6 +138,62 @@ function attachment_entity_table(string $entityType): ?string
     ][$entityType] ?? null;
 }
 
+/**
+ * Attachment bytes live in PostgreSQL (attachment_blobs) rather than on the
+ * container disk: a PaaS (Render) filesystem is wiped on every redeploy and
+ * spin-down, which left rows pointing at files that no longer existed.
+ * Rows uploaded before this table existed still fall back to backend/uploads.
+ */
+function attachment_blob_db(): PDO
+{
+    static $ready = false;
+    if (!$ready) {
+        try {
+            db()->query('SELECT 1 FROM attachment_blobs LIMIT 1');
+        } catch (PDOException $e) {
+            if ((string) $e->getCode() !== '42P01') {
+                throw $e;
+            }
+            db()->exec(
+                'CREATE TABLE IF NOT EXISTS attachment_blobs (
+                    attachment_id INTEGER PRIMARY KEY REFERENCES attachments(id) ON DELETE CASCADE,
+                    data          BYTEA NOT NULL
+                )'
+            );
+        }
+        $ready = true;
+    }
+    return db();
+}
+
+function attachment_store_blob(int $attachmentId, string $data): void
+{
+    $stmt = attachment_blob_db()->prepare(
+        'INSERT INTO attachment_blobs (attachment_id, data) VALUES (:id, :data)'
+    );
+    $stmt->bindValue(':id', $attachmentId, PDO::PARAM_INT);
+    $stmt->bindValue(':data', $data, PDO::PARAM_LOB);
+    $stmt->execute();
+}
+
+/** Returns the stored bytes, or false when the attachment has no blob row. */
+function attachment_load_blob(int $attachmentId): string|false
+{
+    $stmt = attachment_blob_db()->prepare(
+        'SELECT data FROM attachment_blobs WHERE attachment_id = :id'
+    );
+    $stmt->execute(['id' => $attachmentId]);
+    $data = $stmt->fetchColumn();
+    if ($data === false) {
+        return false;
+    }
+    // pdo_pgsql streams BYTEA columns as a resource.
+    if (is_resource($data)) {
+        $data = stream_get_contents($data);
+    }
+    return is_string($data) ? $data : false;
+}
+
 /** Delete attachment rows (and their files) for an entity that is being removed. */
 function delete_attachments_for(string $entityType, int $entityId, int $userId): void
 {

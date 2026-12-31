@@ -9,8 +9,9 @@ declare(strict_types=1);
  *   GET    /api/attachments/{id}/download        (?inline=1 for preview)
  *   DELETE /api/attachments/{id}
  *
- * Uploads are stored outside the public web root (backend/uploads) and are
- * only reachable through the authenticated download endpoint above.
+ * Uploads are stored in PostgreSQL (attachment_blobs) and are only reachable
+ * through the authenticated download endpoint above. Rows created before blob
+ * storage still fall back to files under backend/uploads.
  */
 
 const ATTACHMENT_ENTITIES = ['assignment', 'transaction', 'project', 'group', 'note'];
@@ -110,34 +111,41 @@ function handle_upload(int $userId, string $entityType, int $entityId): array
         fail('The file contents do not match its extension.', 422, ['file' => "The file doesn't look like a valid .{$extension} file."]);
     }
 
-    $uploadRoot = (string) config('uploads.dir');
-    $dir = $uploadRoot . DIRECTORY_SEPARATOR . $userId . DIRECTORY_SEPARATOR . $entityType;
-    if (!is_dir($dir) && !mkdir($dir, 0775, true) && !is_dir($dir)) {
-        fail('The upload directory could not be created.', 500);
+    $contents = file_get_contents($file['tmp_name']);
+    if ($contents === false || strlen($contents) !== $size) {
+        fail('The file could not be read. Please try again.', 500);
     }
 
+    // The bytes live in PostgreSQL so they survive container restarts and
+    // redeploys (Render's disk is ephemeral; the database is not).
     $storedName = bin2hex(random_bytes(16)) . '.' . $extension;
-    $destination = $dir . DIRECTORY_SEPARATOR . $storedName;
-    if (!move_uploaded_file($file['tmp_name'], $destination)) {
-        fail('The file could not be stored. Please try again.', 500);
+    $pdo = db();
+    $pdo->beginTransaction();
+    try {
+        $stmt = run_sql(
+            'INSERT INTO attachments (user_id, entity_type, entity_id, original_name, stored_name, mime_type, size_bytes)
+             VALUES (:user_id, :entity_type, :entity_id, :original_name, :stored_name, :mime_type, :size_bytes)
+             RETURNING id, entity_type, entity_id, original_name, mime_type, size_bytes, created_at',
+            [
+                'user_id'       => $userId,
+                'entity_type'   => $entityType,
+                'entity_id'     => $entityId,
+                'original_name' => $originalName,
+                'stored_name'   => $storedName,
+                'mime_type'     => $mime,
+                'size_bytes'    => $size,
+            ]
+        );
+        $attachment = $stmt->fetch();
+        attachment_store_blob((int) $attachment['id'], $contents);
+        $pdo->commit();
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        throw $e;
     }
-    @chmod($destination, 0644);
-
-    $stmt = run_sql(
-        'INSERT INTO attachments (user_id, entity_type, entity_id, original_name, stored_name, mime_type, size_bytes)
-         VALUES (:user_id, :entity_type, :entity_id, :original_name, :stored_name, :mime_type, :size_bytes)
-         RETURNING id, entity_type, entity_id, original_name, mime_type, size_bytes, created_at',
-        [
-            'user_id'       => $userId,
-            'entity_type'   => $entityType,
-            'entity_id'     => $entityId,
-            'original_name' => $originalName,
-            'stored_name'   => $storedName,
-            'mime_type'     => $mime,
-            'size_bytes'    => $size,
-        ]
-    );
-    return $stmt->fetch();
+    return $attachment;
 }
 
 $router->get('/api/attachments', function (): void {
@@ -182,21 +190,28 @@ $router->post('/api/attachments', function (): void {
 $router->get('/api/attachments/{id}/download', function (int $id): void {
     $userId = require_auth();
     $file = fetch_one(
-        'SELECT * FROM attachments WHERE id = :id AND user_id = :user_id',
+        'SELECT id, user_id, entity_type, original_name, stored_name, mime_type, size_bytes
+           FROM attachments WHERE id = :id AND user_id = :user_id',
         ['id' => $id, 'user_id' => $userId]
     );
     if ($file === null) {
         fail('Attachment not found.', 404);
     }
 
-    $uploadRoot = realpath((string) config('uploads.dir'));
-    if ($uploadRoot === false) {
-        fail('Attachment storage is unavailable.', 500);
-    }
-    $path = $uploadRoot . DIRECTORY_SEPARATOR . $userId . DIRECTORY_SEPARATOR . $file['entity_type'] . DIRECTORY_SEPARATOR . $file['stored_name'];
-    $realPath = realpath($path);
-    if ($realPath === false || !str_starts_with($realPath, $uploadRoot) || !is_file($realPath)) {
-        fail('Attachment file is missing.', 404);
+    $data = attachment_load_blob((int) $file['id']);
+    if ($data === false) {
+        // Rows uploaded before files moved into PostgreSQL still live on disk.
+        $uploadRoot = realpath((string) config('uploads.dir'));
+        $realPath = $uploadRoot === false ? false : realpath(
+            $uploadRoot . DIRECTORY_SEPARATOR . $userId . DIRECTORY_SEPARATOR . $file['entity_type'] . DIRECTORY_SEPARATOR . $file['stored_name']
+        );
+        if ($realPath === false || !str_starts_with($realPath, $uploadRoot) || !is_file($realPath)) {
+            fail('Attachment file is missing.', 404);
+        }
+        $data = file_get_contents($realPath);
+        if ($data === false) {
+            fail('Attachment file is missing.', 404);
+        }
     }
 
     $inlineTextTypes = ['text/plain', 'text/markdown', 'text/x-markdown', 'text/csv', 'application/csv'];
@@ -211,11 +226,11 @@ $router->get('/api/attachments/{id}/download', function (int $id): void {
         ob_end_clean();
     }
     header('Content-Type: ' . $contentType);
-    header('Content-Length: ' . (string) filesize($realPath));
+    header('Content-Length: ' . (string) strlen($data));
     header('Content-Disposition: ' . $disposition . '; filename="' . addcslashes($file['original_name'], '"\\') . '"; filename*=UTF-8\'\'' . rawurlencode($file['original_name']));
     header('X-Content-Type-Options: nosniff');
     header('Cache-Control: private, no-store');
-    readfile($realPath);
+    echo $data;
     exit;
 });
 
