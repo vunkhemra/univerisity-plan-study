@@ -119,28 +119,123 @@ function ImagePreview({ src, name, zoom, rotation, onToggleZoom, onBackdropClick
   );
 }
 
-function PdfPreview({ src, name }) {
-  const [loaded, setLoaded] = useState(false);
+function PdfPreview({ src, downloadUrl, name }) {
+  const [state, setState] = useState({ status: 'loading', blobUrl: null, isMissing: false, error: null });
 
   useEffect(() => {
-    setLoaded(false);
+    const controller = new AbortController();
+    let objectUrl = null;
+    setState({ status: 'loading', blobUrl: null, isMissing: false, error: null });
+
+    fetch(src, { credentials: 'include', signal: controller.signal })
+      .then(async (res) => {
+        if (!res.ok) {
+          let message = `HTTP ${res.status}`;
+          try {
+            const payload = await res.json();
+            if (payload && typeof payload.message === 'string' && payload.message.trim()) {
+              message = payload.message.trim();
+            }
+          } catch {
+            // Keep HTTP status fallback when the error body isn't JSON.
+          }
+          const err = new Error(message);
+          err.status = res.status;
+          throw err;
+        }
+        const contentType = (res.headers.get('content-type') || '').toLowerCase();
+        if (!contentType.includes('application/pdf')) {
+          throw new Error('ឯកសារដែលទទួលបានមិនមែនជាទម្រង់ PDF ត្រឹមត្រូវទេ។');
+        }
+        const blob = await res.blob();
+        const pdfBlob = blob.type === 'application/pdf' ? blob : new Blob([blob], { type: 'application/pdf' });
+        objectUrl = URL.createObjectURL(pdfBlob);
+        if (!controller.signal.aborted) {
+          setState({ status: 'loaded', blobUrl: objectUrl, isMissing: false, error: null });
+        } else {
+          URL.revokeObjectURL(objectUrl);
+          objectUrl = null;
+        }
+      })
+      .catch((err) => {
+        if (err.name === 'AbortError') return;
+        setState({
+          status: 'error',
+          blobUrl: null,
+          isMissing: err.status === 404,
+          error: err.message || 'បរាជ័យ',
+        });
+      });
+
+    return () => {
+      controller.abort();
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl);
+      }
+    };
   }, [src]);
 
-  return (
-    <div className="relative h-full w-full bg-slate-950/60">
-      {!loaded ? (
-        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 text-slate-400">
-          <Loader2 className="h-6 w-6 animate-spin text-violet-300" />
-          <span className="text-xs">កំពុងផ្ទុកឯកសារ PDF…</span>
+  if (state.status === 'loading') {
+    return (
+      <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-slate-950/60 text-slate-400">
+        <Loader2 className="h-6 w-6 animate-spin text-violet-300" />
+        <span className="text-xs">កំពុងផ្ទុកឯកសារ PDF…</span>
+      </div>
+    );
+  }
+
+  if (state.status === 'error') {
+    return (
+      <div className="flex h-full w-full items-center justify-center bg-slate-950/60 p-6">
+        <div className="glass-card flex max-w-md flex-col items-center gap-3 p-6 text-center">
+          <span className="flex h-14 w-14 items-center justify-center rounded-2xl border border-rose-400/20 bg-rose-500/10">
+            <FileText className="h-7 w-7 text-rose-300" />
+          </span>
+          <p className="text-sm font-medium text-slate-200">
+            {state.isMissing
+              ? `រកមិនឃើញឯកសារ PDF «${name}» នៅលើម៉ាស៊ីនមេទេ។`
+              : `មិនអាចផ្ទុកឯកសារ PDF «${name}» បានទេ។`}
+          </p>
+          <p className="text-xs leading-relaxed text-slate-400">
+            {state.isMissing
+              ? 'ឯកសារនេះប្រហែលជាត្រូវបានបង្ហោះមុនពេលប្រព័ន្ធរក្សាទុកក្នុងមូលដ្ឋានទិន្នន័យ។ សូមលុប ហើយបង្ហោះឯកសារនេះឡើងវិញ។'
+              : 'សូមសាកល្បងបើកក្នុងផ្ទាំងថ្មី ឬទាញយកឯកសារជំនួសវិញ។'}
+          </p>
+          {state.error ? <p className="text-[11px] text-slate-500">{state.error}</p> : null}
         </div>
-      ) : null}
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex h-full w-full flex-col bg-slate-950/60">
       <iframe
-        key={src}
-        src={src}
+        key={state.blobUrl}
+        src={state.blobUrl}
         title={name}
-        onLoad={() => setLoaded(true)}
-        className="h-full w-full border-0 bg-white/95"
+        className="h-full w-full flex-1 border-0 bg-white/95"
       />
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-white/10 bg-night-900/95 px-4 py-2.5 text-xs text-slate-300 sm:hidden">
+        <span>ប្រសិនបើមិនឃើញ PDF ពេញលេញ សូមបើកខាងក្រៅ៖</span>
+        <div className="flex items-center gap-2">
+          <a
+            href={src}
+            target="_blank"
+            rel="noreferrer noopener"
+            className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-slate-100"
+          >
+            <ExternalLink className="h-3.5 w-3.5" />
+            បើក
+          </a>
+          <a
+            href={downloadUrl || src}
+            className="inline-flex items-center gap-1 rounded-lg border border-violet-400/30 bg-violet-500/20 px-2.5 py-1.5 text-violet-100"
+          >
+            <Download className="h-3.5 w-3.5" />
+            ទាញយក
+          </a>
+        </div>
+      </div>
     </div>
   );
 }
@@ -461,7 +556,7 @@ export default function DocumentViewerModal({ attachments = [], initialIndex = 0
             onBackdropClick={onClose}
           />
         ) : kind === 'pdf' ? (
-          <PdfPreview src={inlineUrl} name={current.original_name} />
+          <PdfPreview src={inlineUrl} downloadUrl={downloadUrl} name={current.original_name} />
         ) : kind === 'text' ? (
           <TextPreview src={inlineUrl} name={current.original_name} wrap={wrapText} />
         ) : (
